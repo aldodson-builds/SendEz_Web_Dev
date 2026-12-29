@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Command Center | Send Eazy Logistics</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-light: #facc15;
+            --gold-mid: #f59e0b;
+            --gold-dark: #d97706;
+            --obsidian: #09090b;
+            --zinc-900: #18181b;
+            --zinc-800: #27272a;
+            --zinc-700: #3f3f46;
+            --zinc-500: #71717a;
+            --zinc-400: #a1a1aa;
+            --zinc-200: #e4e4e7;
+            --zinc-100: #f4f4f5;
+            --bg-light: #fafafa;
+            --white: #ffffff;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --blue: #3b82f6;
+            --red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--zinc-900);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* --- Brand Logo --- */
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-logo-img {
+            height: 40px;
+            width: auto;
+            max-width: 160px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #fff;
+            padding: 4px 6px;
+            display: block;
+        }
+
+        .brand-text-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-weight: 900;
+            font-size: 1.15rem;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+
+        .brand-sub {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold-mid);
+            margin-top: 2px;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.62rem 1.15rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-decoration: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-mid));
+            color: var(--obsidian);
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-dark {
+            background: var(--zinc-900);
+            color: var(--white);
+            border-color: var(--zinc-800);
+        }
+
+        .btn-dark:hover {
+            background: var(--obsidian);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: var(--zinc-700);
+            color: var(--zinc-200);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold-mid);
+            color: var(--gold-light);
+        }
+
+        .btn-outline-light {
+            background: var(--white);
+            border-color: var(--zinc-200);
+            color: var(--zinc-900);
+        }
+
+        .btn-outline-light:hover {
+            border-color: var(--zinc-900);
+        }
+
+        .btn-danger-ghost {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #b91c1c;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.74rem;
+        }
+
+        .btn-danger-ghost:hover {
+            background: #ef4444;
+            color: var(--white);
+        }
+
+        /* =========================================================
+           STAFF AUTHENTICATION GATE
+        ========================================================= */
+        #staff-gate {
+            min-height: 100vh;
+            background: var(--obsidian);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gate-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid var(--zinc-800);
+        }
+
+        .gate-body {
+            max-width: 580px;
+            width: 100%;
+            margin: auto;
+            padding: 2rem 1.25rem;
+        }
+
+        .gate-card {
+            background: var(--zinc-900);
+            border: 1px solid var(--zinc-800);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .role-preset-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .role-preset-card {
+            background: var(--obsidian);
+            border: 1px solid var(--zinc-700);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.15s;
+        }
+
+        .role-preset-card:hover {
+            border-color: var(--gold-mid);
+        }
+
+        .role-preset-card.selected {
+            border-color: var(--gold-light);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .role-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .role-exec { background: var(--gold-light); color: var(--obsidian); }
+        .role-us { background: var(--blue); color: var(--white); }
+        .role-gy { background: var(--emerald); color: var(--obsidian); }
+
+        /* =========================================================
+           MAIN COMMAND CENTER WORKSPACE
+        ========================================================= */
+        #command-workspace {
+            display: none;
+            min-height: 100vh;
+            flex: 1;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 265px 1fr;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 920px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: var(--obsidian);
+            color: var(--white);
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--zinc-800);
+        }
+
+        .sidebar-header {
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--zinc-800);
+            margin-bottom: 1.25rem;
+        }
+
+        .staff-card {
+            background: linear-gradient(145deg, #18181b, #09090b);
+            border: 1px solid var(--gold-dark);
+            border-radius: 8px;
+            padding: 0.85rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.72rem 0.85rem;
+            border-radius: 6px;
+            color: var(--zinc-400);
+            font-size: 0.86rem;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+        }
+
+        .nav-item:hover {
+            background: var(--zinc-900);
+            color: var(--white);
+        }
+
+        .nav-item.active {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--gold-light);
+            border-left: 3px solid var(--gold-mid);
+        }
+
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--zinc-800);
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            font-size: 0.74rem;
+            color: var(--zinc-500);
+        }
+
+        .main-area {
+            padding: 1.75rem 2.25rem;
+            background: var(--bg-light);
+            overflow-y: auto;
+        }
+
+        @media (max-width: 640px) {
+            .main-area {
+                padding: 1.25rem;
+            }
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid var(--zinc-200);
+        }
+
+        .topbar h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .topbar p {
+            font-size: 0.84rem;
+            color: var(--zinc-500);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 540px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1px solid var(--zinc-200);
+            border-radius: 10px;
+            padding: 1.15rem 1.25rem;
+        }
+
+        .kpi-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--zinc-500);
+            margin-bottom: 0.35rem;
+        }
+
+        .kpi-value {
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: var(--zinc-900);
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--emerald);
+            margin-top: 0.3rem;
+        }
+
+        /* Tab Sections & Cards */
+        .tab-section {
+            display: none;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        .panel-card {
+            background: var(--white);
+            border: 1px solid var(--zinc-200);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .panel-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--zinc-900);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* AI Intelligence Banner */
+        .ai-panel {
+            background: var(--obsidian);
+            color: var(--white);
+            border: 1px solid var(--zinc-800);
+            border-left: 4px solid var(--gold-light);
+            border-radius: 10px;
+            padding: 1.35rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-output-box {
+            background: var(--zinc-900);
+            border: 1px solid var(--zinc-800);
+            border-radius: 8px;
+            padding: 1rem 1.15rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--zinc-200);
+            line-height: 1.55;
+            display: none;
+        }
+
+        .ai-output-box.visible {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            font-size: 0.71rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--zinc-500);
+            padding: 0.75rem 0.95rem;
+            border-bottom: 1px solid var(--zinc-200);
+            background: var(--zinc-100);
+        }
+
+        td {
+            padding: 0.85rem 0.95rem;
+            border-bottom: 1px solid var(--zinc-200);
+            color: var(--zinc-800);
+            vertical-align: middle;
+        }
+
+        .dot-live {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            margin-right: 6px;
+        }
+
+        .dot-warn {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--amber);
+            margin-right: 6px;
+        }
+
+        .status-select {
+            padding: 0.38rem 0.65rem;
+            border-radius: 6px;
+            border: 1px solid var(--zinc-200);
+            background: var(--bg-light);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--zinc-900);
+            cursor: pointer;
+        }
+
+        /* Innovation Cards */
+        .innovation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .inno-card {
+            border: 1px solid var(--zinc-200);
+            border-radius: 10px;
+            padding: 1.25rem;
+            background: var(--bg-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--obsidian);
+            color: var(--gold-light);
+        }
+
+        /* Procurement Inspector */
+        .inspector-box {
+            background: var(--obsidian);
+            color: var(--white);
+            border: 1px solid var(--zinc-800);
+            border-radius: 10px;
+            padding: 1.35rem 1.5rem;
+            margin-top: 1.25rem;
+        }
+
+        .inspector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-box {
+            background: var(--zinc-900);
+            color: var(--white);
+            border: 1px solid var(--zinc-700);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 560px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            background: var(--obsidian);
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--zinc-800);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--zinc-400);
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--zinc-400);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.68rem 0.85rem;
+            background: var(--obsidian);
+            border: 1px solid var(--zinc-700);
+            border-radius: 6px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--gold-mid);
+        }
+
+        .freq-toggle-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .freq-btn {
+            background: var(--obsidian);
+            border: 1px solid var(--zinc-700);
+            color: var(--zinc-300);
+            padding: 0.6rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .freq-btn.active {
+            border-color: var(--gold-mid);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--gold-light);
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: var(--obsidian);
+            border-top: 1px solid var(--zinc-800);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--obsidian);
+            color: var(--white);
+            border: 1px solid var(--gold-mid);
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            display: none;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .preview-banner {
+            background: #fef3c7;
+            color: #78350f;
+            text-align: center;
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+        }
+        @media (max-width: 560px) {
+            .navbar .brand-sub, .onboard-nav .brand-sub, .gate-nav .brand-sub { display: none; }
+            .navbar .btn, .onboard-nav .btn, .gate-nav .btn { padding: 0.55rem 0.7rem; font-size: 0.76rem; white-space: nowrap; }
+            .onboard-nav, .gate-nav { flex-wrap: wrap; gap: 0.75rem; }
+            .navbar .container { padding: 0 1rem; }
+            .navbar .brand-logo-img { height: 34px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-banner" role="note">
+        <strong>Preview.</strong> Sample data only. Anything entered stays in this browser and is not sent to Send Eazy. Please do not enter real client information.
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: EMPLOYEE AUTHENTICATION GATE
+    ========================================================= -->
+    <div id="staff-gate">
+        <header class="gate-nav">
+            <a href="index.html" class="brand-logo">
+                <img 
+                    src="logo.png" 
+                    alt="Send Eazy Logistics Logo" 
+                    class="brand-logo-img"
+                >
+                <div class="brand-text-wrap">
+                    <span class="brand-name">SendEazy</span>
+                    <span class="brand-sub">Internal Command Center</span>
+                </div>
+            </a>
+            <div style="display:flex; gap:0.65rem;">
+                <a href="partner-portal.html" class="btn btn-outline">Partner Portal</a>
+                <a href="index.html" class="btn btn-outline">&larr; Main Site</a>
+            </div>
+        </header>
+
+        <main class="gate-body">
+            <div class="gate-card">
+                <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold-light); margin-bottom:0.4rem;">
+                    Restricted Operations Environment
+                </div>
+                <h1 style="font-size:1.65rem; font-weight:900; letter-spacing:-0.02em; margin-bottom:0.4rem;">
+                    Employee Command Center
+                </h1>
+                <p style="font-size:0.84rem; color:var(--zinc-400); margin-bottom:1.35rem;">
+                    Authenticate with your Send Eazy operational division to manage global manufacturing pipelines, innovation deployments, and B2B procurement leads.
+                </p>
+
+                <form id="gate-login-form">
+                    <label class="form-label">1. Select Staff Operational Division</label>
+                    <div class="role-preset-grid">
+                        <div class="role-preset-card selected" data-role="EXEC_ADMIN" onclick="selectGateRole(this)">
+                            <div>
+                                <strong style="display:block; font-size:0.86rem;">Executive Command Admin</strong>
+                                <small style="font-size:0.74rem; color:var(--zinc-400);">Full pipeline creation, innovation logs, B2B quoting &amp; GRA approval</small>
+                            </div>
+                            <span class="role-badge role-exec">FULL</span>
+                        </div>
+                        <div class="role-preset-card" data-role="US_PROCUREMENT" onclick="selectGateRole(this)">
+                            <div>
+                                <strong style="display:block; font-size:0.86rem;">US B2B Procurement Specialist</strong>
+                                <small style="font-size:0.74rem; color:var(--zinc-400);">US manufacturer sourcing, wholesale lead triage &amp; quoting</small>
+                            </div>
+                            <span class="role-badge role-us">US DESK</span>
+                        </div>
+                        <div class="role-preset-card" data-role="GY_CUSTOMS" onclick="selectGateRole(this)">
+                            <div>
+                                <strong style="display:block; font-size:0.86rem;">Guyana Customs &amp; Logistics Manager</strong>
+                                <small style="font-size:0.74rem; color:var(--zinc-400);">Georgetown port clearance, innovation handovers &amp; GRA vault</small>
+                            </div>
+                            <span class="role-badge role-gy">GY DESK</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:1.1rem;">
+                        <div>
+                            <label class="form-label" for="gate-email">Staff Email</label>
+                            <input type="email" id="gate-email" class="form-input" value="director@sendeazy.gy" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Launch Command Center &rarr;</button>
+                </form>
+
+                <div style="margin-top:1rem; text-align:center; font-size:0.75rem; color:var(--zinc-500);">
+                    Staff preview with sample data. Secure staff logins are coming with the full portal.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: COMMAND CENTER WORKSPACE
+    ========================================================= -->
+    <div id="command-workspace">
+        <div class="workspace-grid">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <a href="index.html" class="brand-logo">
+                        <img 
+                            src="logo.png" 
+                            alt="Send Eazy Logistics Logo" 
+                            class="brand-logo-img"
+                        >
+                        <div class="brand-text-wrap">
+                            <span class="brand-name">SendEazy</span>
+                            <span class="brand-sub">Command Center</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="staff-card">
+                    <span class="role-badge role-exec" id="ws-role-badge">EXEC COMMAND ADMIN</span>
+                    <div style="font-weight:800; font-size:0.92rem; margin-top:6px;" id="ws-staff-name">Director</div>
+                    <div class="mono" style="font-size:0.71rem; color:var(--zinc-400);" id="ws-staff-id">STF-EXEC-01</div>
+                </div>
+
+                <nav class="nav-menu">
+                    <button class="nav-item active" onclick="switchCmdTab('overview', this)">
+                        <span>&#9673;</span> Operations Hub
+                    </button>
+                    <button class="nav-item" onclick="switchCmdTab('pipelines', this)">
+                        <span>&#9737;</span> Global Pipelines
+                    </button>
+                    <button class="nav-item" onclick="switchCmdTab('innovation', this)">
+                        <span>&#9889;</span> Innovation Projects
+                    </button>
+                    <button class="nav-item" onclick="switchCmdTab('procurement', this)">
+                        <span>&#128188;</span> B2B Procurement Hub
+                    </button>
+                    <button class="nav-item" onclick="switchCmdTab('audit', this)">
+                        <span>&#128272;</span> Staff Audit Log
+                    </button>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div>HQ: 288 Middle St, Georgetown</div>
+                    <div>TIN # 016002577</div>
+                    <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                        <a href="partner-portal.html" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem; flex:1;">Partner Portal</a>
+                        <button type="button" onclick="logoutStaff()" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem;">Sign Out</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-area">
+                <div class="topbar">
+                    <div>
+                        <h1 id="ws-header-title">Global Supply Chain Command Center</h1>
+                        <p id="ws-header-sub">Live corridor orchestration, high-value innovation asset deployments &amp; US B2B procurement.</p>
+                    </div>
+                    <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-dark" onclick="openModal('pipeline-modal')">+ Establish Route</button>
+                        <button type="button" class="btn btn-dark" onclick="openModal('project-modal')">+ Deploy Project</button>
+                        <button type="button" class="btn btn-gold" onclick="openModal('lead-modal')">+ Log Wholesale Lead</button>
+                    </div>
+                </div>
+
+                <!-- KPI Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Active Corridors</div>
+                        <div class="kpi-value" id="kpi-pipelines">5</div>
+                        <div class="kpi-sub">China, US, Korea, Turkey, Pakistan</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Innovation Assets</div>
+                        <div class="kpi-value" id="kpi-projects">3</div>
+                        <div class="kpi-sub" style="color:var(--gold-dark);">Agri-Tech, Media &amp; Prefab</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">B2B Procurement Leads</div>
+                        <div class="kpi-value" id="kpi-leads">2</div>
+                        <div class="kpi-sub">Synced with Partner Portal</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">GRA / Customs Vault</div>
+                        <div class="kpi-value" id="kpi-vault">5</div>
+                        <div class="kpi-sub"><a href="partner-portal.html" style="color:var(--emerald); text-decoration:none;">Open Vault &amp; Invoices &rarr;</a></div>
+                    </div>
+                </div>
+
+                <!-- TAB 1: OPERATIONS HUB -->
+                <section id="cmd-tab-overview" class="tab-section active">
+                    <!-- AI Network Intelligence Briefing -->
+                    <div class="ai-panel">
+                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+                            <div>
+                                <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold-light); margin-bottom:2px;">
+                                    &#10024; Strategic Intelligence Engine
+                                </div>
+                                <h3 style="font-size:1.05rem; font-weight:800;">Executive Network &amp; Corridor Briefing</h3>
+                                <p style="font-size:0.82rem; color:var(--zinc-400);">Synthesizes active corridors, Guyana port customs bottlenecks, and open B2B wholesale margins.</p>
+                            </div>
+                            <button type="button" class="btn btn-gold" onclick="generateNetworkBriefing()">&#10024; Generate Network Briefing</button>
+                        </div>
+                        <div class="ai-output-box" id="network-ai-output"></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:1.5rem;">
+                        <div class="panel-card" style="margin-bottom:0;">
+                            <div class="panel-header">
+                                <div class="panel-title">Active Global Pipelines Snapshot</div>
+                                <button type="button" class="btn btn-outline-light" style="padding:0.35rem 0.7rem; font-size:0.75rem;" onclick="switchCmdTab('pipelines')">Manage All &rarr;</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Origin Hub</th>
+                                            <th>Frequency</th>
+                                            <th>Lead Time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="overview-pipelines-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel-card" style="margin-bottom:0;">
+                            <div class="panel-header">
+                                <div class="panel-title">Recent B2B Wholesale Leads</div>
+                                <button type="button" class="btn btn-outline-light" style="padding:0.35rem 0.7rem; font-size:0.75rem;" onclick="switchCmdTab('procurement')">Open Hub &rarr;</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Lead ID</th>
+                                            <th>Business / Request</th>
+                                            <th>Stage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="overview-leads-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: GLOBAL PIPELINES -->
+                <section id="cmd-tab-pipelines" class="tab-section">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title">Global Manufacturing Corridors &amp; Route Control</div>
+                            <button type="button" class="btn btn-gold" onclick="openModal('pipeline-modal')">+ Establish New Pipeline</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Origin Hub &amp; Port</th>
+                                        <th>Primary Cargo Focus</th>
+                                        <th>Frequency</th>
+                                        <th>Est. Lead Time</th>
+                                        <th>Operational Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pipelines-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: INNOVATION PROJECTS -->
+                <section id="cmd-tab-innovation" class="tab-section">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title">High-Value Innovation Asset Deployments (Guyana)</div>
+                            <button type="button" class="btn btn-gold" onclick="openModal('project-modal')">+ Deploy New Asset</button>
+                        </div>
+                        <div class="innovation-grid" id="innovation-cards-grid"></div>
+                    </div>
+
+                    <div class="ai-output-box" id="project-roadmap-output" style="background:var(--obsidian); color:var(--white); border-left:4px solid var(--gold-light); margin-bottom:1.5rem;"></div>
+                </section>
+
+                <!-- TAB 4: B2B PROCUREMENT HUB -->
+                <section id="cmd-tab-procurement" class="tab-section">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title">US B2B Wholesale &amp; Global Sourcing CRM</div>
+                            <div style="display:flex; gap:0.5rem;">
+                                <a href="partner-portal.html" class="btn btn-dark" style="font-size:0.78rem;">Open Tax Invoice Builder &rarr;</a>
+                                <button type="button" class="btn btn-gold" style="font-size:0.78rem;" onclick="openModal('lead-modal')">+ Log Wholesale Lead</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Lead ID</th>
+                                        <th>Client / Business</th>
+                                        <th>Pillar &amp; Target MFR</th>
+                                        <th>Specifications</th>
+                                        <th>Lifecycle Stage</th>
+                                        <th>Inspect</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="procurement-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Detailed Inquiry Inspector -->
+                        <div class="inspector-box" id="lead-inspector-box">
+                            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+                                <div>
+                                    <span class="mono" style="font-size:0.72rem; color:var(--gold-light);" id="insp-id">SELECT A LEAD ABOVE</span>
+                                    <h3 style="font-size:1.05rem; font-weight:800;" id="insp-title">B2B Procurement Deal Inspector</h3>
+                                </div>
+                                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-gold" style="padding:0.42rem 0.85rem; font-size:0.76rem;" onclick="runAiSourcingStrategy()">&#10024; AI Sourcing Strategy</button>
+                                    <a href="partner-portal.html" class="btn btn-outline" style="padding:0.42rem 0.85rem; font-size:0.76rem;">Generate USD/GYD Quote &rarr;</a>
+                                </div>
+                            </div>
+                            <div class="inspector-grid" id="insp-details"></div>
+                            <div class="ai-output-box" id="sourcing-ai-output" style="border-color:var(--gold-dark);"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: STAFF AUDIT LOG -->
+                <section id="cmd-tab-audit" class="tab-section">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div class="panel-title">&#128272; Immutable Staff Command &amp; Compliance Audit Log</div>
+                            <span class="mono" style="font-size:0.74rem; color:var(--zinc-500);">SHARED WITH PARTNER PORTAL</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Staff Operator</th>
+                                        <th>Role Division</th>
+                                        <th>Action Logged</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cmd-audit-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: ESTABLISH NEW PIPELINE
+    ========================================================= -->
+    <div class="modal-backdrop" id="pipeline-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><span style="color:var(--gold-light);">&#9737;</span> Establish New Supply Pipeline</h3>
+                <button type="button" class="modal-close" onclick="closeModal('pipeline-modal')">&times;</button>
+            </div>
+            <form id="pipeline-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="pl-origin">Manufacturing Origin Hub &amp; Port *</label>
+                        <input type="text" id="pl-origin" class="form-input" placeholder="e.g., Vietnam (Ho Chi Minh Port)" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pl-cargo">Primary Industrial Cargo Focus *</label>
+                        <input type="text" id="pl-cargo" class="form-input" placeholder="e.g., Commercial solar arrays, structural steel" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Departure Frequency *</label>
+                        <div class="freq-toggle-group" id="freq-group">
+                            <button type="button" class="freq-btn active" data-freq="Weekly FCL / LCL" onclick="selectFreq(this)">Weekly</button>
+                            <button type="button" class="freq-btn" data-freq="Bi-Weekly" onclick="selectFreq(this)">Bi-Weekly</button>
+                            <button type="button" class="freq-btn" data-freq="Monthly / On-Demand" onclick="selectFreq(this)">Monthly</button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="pl-lead">Estimated Transit to Georgetown *</label>
+                        <input type="text" id="pl-lead" class="form-input mono" placeholder="e.g., 32 – 40 Days" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('pipeline-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Activate Corridor &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: DEPLOY INNOVATION PROJECT
+    ========================================================= -->
+    <div class="modal-backdrop" id="project-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><span style="color:var(--gold-light);">&#9889;</span> Deploy High-Value Innovation Asset</h3>
+                <button type="button" class="modal-close" onclick="closeModal('project-modal')">&times;</button>
+            </div>
+            <form id="project-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="pj-name">Asset / Project Title *</label>
+                        <input type="text" id="pj-name" class="form-input" placeholder="e.g., High-Altitude Facade Cleaning Drone Fleet" required>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                        <div>
+                            <label class="form-label" for="pj-client">Client / Agency *</label>
+                            <input type="text" id="pj-client" class="form-input" placeholder="e.g., Georgetown Commercial Tower" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="pj-category">Asset Category *</label>
+                            <select id="pj-category" class="form-select">
+                                <option value="Agri-Tech & Robotics">Agri-Tech &amp; Robotics</option>
+                                <option value="Broadcast & Cinema">Broadcast &amp; Cinema</option>
+                                <option value="Modular Infrastructure">Modular Infrastructure</option>
+                                <option value="Industrial Coatings">Industrial Coatings</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="pj-milestone">Current Operational Milestone *</label>
+                        <input type="text" id="pj-milestone" class="form-input" placeholder="e.g., Li-Ion Battery Hazmat Air Clearance at CJIA" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('project-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Log Innovation Deployment &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: LOG WHOLESALE B2B LEAD
+    ========================================================= -->
+    <div class="modal-backdrop" id="lead-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><span style="color:var(--gold-light);">&#128188;</span> Log B2B Wholesale / Sourcing Lead</h3>
+                <button type="button" class="modal-close" onclick="closeModal('lead-modal')">&times;</button>
+            </div>
+            <form id="lead-form">
+                <div class="modal-body">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                        <div>
+                            <label class="form-label" for="ld-client">Guyana Business / Client *</label>
+                            <input type="text" id="ld-client" class="form-input" placeholder="e.g., Demerara Hardware & Supply" required>
+                        </div>
+                        <div>
+                            <label class="form-label" for="ld-pillar">Strategic Pillar *</label>
+                            <select id="ld-pillar" class="form-select">
+                                <option value="US B2B Wholesale">US B2B Wholesale</option>
+                                <option value="Global Supply Chain">Global Supply Chain</option>
+                                <option value="Innovation Asset">Innovation Asset</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ld-mfr">Target Manufacturer / Origin *</label>
+                        <input type="text" id="ld-mfr" class="form-input" placeholder="e.g., Caterpillar US / Sherwin-Williams Miami" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="ld-specs">Product Specifications &amp; Volume *</label>
+                        <textarea id="ld-specs" class="form-textarea" rows="3" placeholder="e.g., 12 Pallets Industrial Fasteners & Heavy Equipment Filters" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('lead-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Save to Procurement Hub &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast-msg">
+        <span style="color:var(--gold-light); font-size:1.1rem;">&check;</span>
+        <span id="toast-text">Action completed.</span>
+    </div>
+
+    <script>
+        // Shared Storage Keys with partner-portal.html
+        const STORAGE_KEY_STAFF = 'sendeazy_staff_session_v1';
+        const STORAGE_KEY_AUDIT = 'sendeazy_staff_audit_v1';
+        const STORAGE_KEY_REQUESTS = 'sendeazy_partner_requests_v1';
+        const STORAGE_KEY_VAULT = 'sendeazy_partner_vault_v1';
+        const STORAGE_KEY_PIPELINES = 'sendeazy_cmd_pipelines_v1';
+        const STORAGE_KEY_PROJECTS = 'sendeazy_cmd_projects_v1';
+
+        let selectedGateRoleKey = 'EXEC_ADMIN';
+        let selectedFrequency = 'Weekly FCL / LCL';
+        let inspectedLeadId = null;
+
+        const ROLES = {
+            EXEC_ADMIN: { key: 'EXEC_ADMIN', title: 'Executive Command Admin', badge: 'EXEC COMMAND ADMIN', css: 'role-exec', staffId: 'STF-EXEC-01', hub: 'Global HQ (Georgetown & US Entity)' },
+            US_PROCUREMENT: { key: 'US_PROCUREMENT', title: 'US B2B Procurement Specialist', badge: 'US B2B DESK', css: 'role-us', staffId: 'STF-US-04', hub: 'United States Purchasing Entity' },
+            GY_CUSTOMS: { key: 'GY_CUSTOMS', title: 'Guyana Customs & Logistics Manager', badge: 'GY CUSTOMS DESK', css: 'role-gy', staffId: 'STF-GY-02', hub: '288 Middle Street, Georgetown' }
+        };
+
+        const defaultPipelines = [
+            { id: 'PL-01', origin: 'China (Shenzhen / Ningbo)', cargo: 'Industrial machinery, prefab structures, epoxy systems, solar', frequency: 'Weekly FCL / LCL', leadTime: '38 – 45 Days', status: 'Operational' },
+            { id: 'PL-02', origin: 'United States (Miami / NY)', cargo: 'Direct B2B wholesale equipment, broadcast tech, MRO parts', frequency: 'Twice Weekly Air / Sea', leadTime: '3 – 14 Days', status: 'Operational' },
+            { id: 'PL-03', origin: 'South Korea (Busan)', cargo: 'Agri-tech robotics, high-spec electronics, commercial vehicles', frequency: 'Bi-Weekly', leadTime: '35 – 42 Days', status: 'Operational' },
+            { id: 'PL-04', origin: 'Turkey (Istanbul / Mersin)', cargo: 'Architectural finishes, steel fabrication, commercial textiles', frequency: 'Bi-Weekly', leadTime: '28 – 34 Days', status: 'Operational' },
+            { id: 'PL-05', origin: 'Pakistan (Karachi / Sialkot)', cargo: 'Industrial safety gear, medical consumables, technical textiles', frequency: 'Monthly / On-Demand', leadTime: '40 – 48 Days', status: 'Allocation Open' }
+        ];
+
+        const defaultProjects = [
+            { id: 'PRJ-101', name: 'Commercial Drone Washing Fleet (2 Units)', client: 'Georgetown Commercial Properties', category: 'Agri-Tech & Robotics', status: 'In Transit', milestone: 'UN3480 Lithium Battery Air Compliance Verified' },
+            { id: 'PRJ-102', name: 'Broadcast & Cinema Production Suite', client: 'Sample Client Ltd.', category: 'Broadcast & Cinema', status: 'Clearing', milestone: 'CJIA Air Cargo GRA C72 Assessment (SEL-10000001)' },
+            { id: 'PRJ-103', name: 'Tropical-Grade 100% Solids Epoxy System (20 Drums)', client: 'Demerara Industrial Logistics Park', category: 'Industrial Coatings', status: 'In Transit', milestone: 'SGS Shenzhen QC Passed • En Route to Port Georgetown' }
+        ];
+
+        const defaultRequests = [
+            {
+                id: 'REQ-8821',
+                client: 'Demerara Industrial Holdings',
+                pillar: 'Global Supply Chain',
+                manufacturer: 'Guangzhou Prefab Steel Structures (China)',
+                specs: '4x 20ft Expandable Container Offices (75mm PU Insulation, 110V/220V US Wiring)',
+                urgency: 'Standard Pipeline',
+                status: 'Sourcing'
+            },
+            {
+                id: 'REQ-8840',
+                client: 'Georgetown Auto & Marine Supply',
+                pillar: 'US B2B Wholesale',
+                manufacturer: 'Caterpillar / Cummins US Direct',
+                specs: 'Bulk OEM Heavy Diesel Filtration & Hydraulic Hose Kits (3 Pallets)',
+                urgency: 'Priority / Critical',
+                status: 'New Lead'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem(STORAGE_KEY_PIPELINES)) localStorage.setItem(STORAGE_KEY_PIPELINES, JSON.stringify(defaultPipelines));
+            if (!localStorage.getItem(STORAGE_KEY_PROJECTS)) localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(defaultProjects));
+            if (!localStorage.getItem(STORAGE_KEY_REQUESTS)) localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(defaultRequests));
+
+            const session = JSON.parse(localStorage.getItem(STORAGE_KEY_STAFF) || 'null');
+            if (session) {
+                enterWorkspace(session);
+            }
+        });
+
+        function selectGateRole(card) {
+            document.querySelectorAll('.role-preset-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedGateRoleKey = card.getAttribute('data-role');
+            const emails = {
+                EXEC_ADMIN: 'director@sendeazy.gy',
+                US_PROCUREMENT: 'us.procurement@sendeazy.gy',
+                GY_CUSTOMS: 'customs.gy@sendeazy.gy'
+            };
+            document.getElementById('gate-email').value = emails[selectedGateRoleKey];
+        }
+
+        document.getElementById('gate-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const roleDef = ROLES[selectedGateRoleKey] || ROLES.EXEC_ADMIN;
+            const email = document.getElementById('gate-email').value.trim();
+            const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+            const session = {
+                staffId: roleDef.staffId,
+                name,
+                email,
+                roleKey: roleDef.key,
+                roleTitle: roleDef.title,
+                hub: roleDef.hub,
+                loginTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+            localStorage.setItem(STORAGE_KEY_STAFF, JSON.stringify(session));
+            logAudit(`Authenticated into Standalone Command Center (${roleDef.title})`);
+            enterWorkspace(session);
+        });
+
+        function enterWorkspace(session) {
+            const roleDef = ROLES[session.roleKey] || ROLES.EXEC_ADMIN;
+            document.getElementById('staff-gate').style.display = 'none';
+            document.getElementById('command-workspace').style.display = 'flex';
+
+            const badge = document.getElementById('ws-role-badge');
+            badge.className = `role-badge ${roleDef.css}`;
+            badge.textContent = roleDef.badge;
+            document.getElementById('ws-staff-name').textContent = session.name;
+            document.getElementById('ws-staff-id').textContent = `${roleDef.staffId} • ${session.email}`;
+            document.getElementById('ws-header-sub').textContent = `Operator: ${session.name} (${roleDef.title}) • Hub: ${roleDef.hub}`;
+
+            renderAll();
+        }
+
+        function logoutStaff() {
+            localStorage.removeItem(STORAGE_KEY_STAFF);
+            document.getElementById('command-workspace').style.display = 'none';
+            document.getElementById('staff-gate').style.display = 'flex';
+        }
+
+        function logAudit(action) {
+            const session = JSON.parse(localStorage.getItem(STORAGE_KEY_STAFF) || 'null');
+            if (!session) return;
+            const logs = JSON.parse(localStorage.getItem(STORAGE_KEY_AUDIT) || '[]');
+            logs.unshift({
+                timestamp: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                operator: session.name,
+                roleTitle: session.roleTitle,
+                action
+            });
+            localStorage.setItem(STORAGE_KEY_AUDIT, JSON.stringify(logs.slice(0, 30)));
+            renderAudit();
+        }
+
+        function switchCmdTab(tab, btn) {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            if (btn) {
+                btn.classList.add('active');
+            } else {
+                const map = { overview: 0, pipelines: 1, innovation: 2, procurement: 3, audit: 4 };
+                const items = document.querySelectorAll('.nav-item');
+                if (items[map[tab]]) items[map[tab]].classList.add('active');
+            }
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`cmd-tab-${tab}`).classList.add('active');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function selectFreq(btn) {
+            document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedFrequency = btn.getAttribute('data-freq');
+        }
+
+        // --- Pipelines CRUD ---
+        document.getElementById('pipeline-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_PIPELINES) || '[]');
+            const newPipe = {
+                id: 'PL-' + Math.floor(10 + Math.random() * 89),
+                origin: document.getElementById('pl-origin').value.trim(),
+                cargo: document.getElementById('pl-cargo').value.trim(),
+                frequency: selectedFrequency,
+                leadTime: document.getElementById('pl-lead').value.trim(),
+                status: 'Operational'
+            };
+            list.unshift(newPipe);
+            localStorage.setItem(STORAGE_KEY_PIPELINES, JSON.stringify(list));
+            document.getElementById('pipeline-form').reset();
+            closeModal('pipeline-modal');
+            renderAll();
+            logAudit(`Established new supply corridor: ${newPipe.origin}`);
+            showToast(`Pipeline ${newPipe.origin} activated.`);
+        });
+
+        function updatePipelineStatus(id, newStatus) {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_PIPELINES) || '[]');
+            const item = list.find(p => p.id === id);
+            if (!item) return;
+            item.status = newStatus;
+            localStorage.setItem(STORAGE_KEY_PIPELINES, JSON.stringify(list));
+            renderAll();
+            logAudit(`Updated corridor ${item.origin} status to ${newStatus}`);
+            showToast(`Corridor status updated to ${newStatus}.`);
+        }
+
+        function deletePipeline(id) {
+            let list = JSON.parse(localStorage.getItem(STORAGE_KEY_PIPELINES) || '[]');
+            const target = list.find(p => p.id === id);
+            list = list.filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY_PIPELINES, JSON.stringify(list));
+            renderAll();
+            if (target) logAudit(`Decommissioned supply corridor: ${target.origin}`);
+            showToast('Corridor removed from active schedule.');
+        }
+
+        // --- Innovation Projects CRUD ---
+        document.getElementById('project-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '[]');
+            const newProj = {
+                id: 'PRJ-' + Math.floor(100 + Math.random() * 899),
+                name: document.getElementById('pj-name').value.trim(),
+                client: document.getElementById('pj-client').value.trim(),
+                category: document.getElementById('pj-category').value,
+                status: 'Planning',
+                milestone: document.getElementById('pj-milestone').value.trim()
+            };
+            list.unshift(newProj);
+            localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list));
+            document.getElementById('project-form').reset();
+            closeModal('project-modal');
+            switchCmdTab('innovation');
+            renderAll();
+            logAudit(`Deployed Innovation Asset: ${newProj.name} (${newProj.client})`);
+            showToast(`Project ${newProj.id} added to Innovation Log.`);
+        });
+
+        function updateProjectStatus(id, newStatus) {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '[]');
+            const item = list.find(p => p.id === id);
+            if (!item) return;
+            item.status = newStatus;
+            localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list));
+            renderAll();
+            logAudit(`Updated Innovation Project ${id} (${item.name}) to ${newStatus}`);
+            showToast(`Project status updated: ${newStatus}`);
+        }
+
+        function generateProjectRoadmap(id) {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '[]');
+            const p = list.find(x => x.id === id);
+            if (!p) return;
+            const box = document.getElementById('project-roadmap-output');
+            box.classList.add('visible');
+            box.innerHTML = `
+                <div style="font-size:0.74rem; font-weight:800; color:var(--gold-light); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px;">
+                    &#10024; 5-Step Guyana Deployment Roadmap: ${p.name}
+                </div>
+                <ol style="padding-left:1.25rem; font-size:0.83rem; color:var(--zinc-200); line-height:1.6;">
+                    <li><strong>Pre-Shipment Compliance (${p.category}):</strong> Verify HS tariff classification, Certificate of Origin, and UN battery/chemical SDS filings prior to departure.</li>
+                    <li><strong>Consolidation &amp; SGS QC:</strong> Execute pre-shipment functional inspection and tropical humidity-sealed crating.</li>
+                    <li><strong>GRA Pre-Arrival Assessment:</strong> Submit commercial invoice &amp; airway/ocean bill to Georgetown Customs Desk 72 hours prior to arrival.</li>
+                    <li><strong>Port Demerara / CJIA Clearance:</strong> Process ARLF &amp; duty exemption/assessment and dispatch flat-bed/crane transport to <strong>${p.client}</strong>.</li>
+                    <li><strong>Commissioning &amp; Handover:</strong> Complete on-site technical verification and log signed delivery receipt in Partner Vault.</li>
+                </ol>
+            `;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // --- B2B Procurement Hub CRUD & AI ---
+        document.getElementById('lead-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]');
+            const newLead = {
+                id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
+                client: document.getElementById('ld-client').value.trim(),
+                pillar: document.getElementById('ld-pillar').value,
+                manufacturer: document.getElementById('ld-mfr').value.trim(),
+                specs: document.getElementById('ld-specs').value.trim(),
+                urgency: 'Standard Pipeline',
+                status: 'New Lead'
+            };
+            list.unshift(newLead);
+            localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(list));
+            document.getElementById('lead-form').reset();
+            closeModal('lead-modal');
+            switchCmdTab('procurement');
+            inspectedLeadId = newLead.id;
+            renderAll();
+            logAudit(`Logged B2B Wholesale Lead ${newLead.id} for ${newLead.client}`);
+            showToast(`Wholesale lead ${newLead.id} logged & synced.`);
+        });
+
+        function updateLeadStatus(id, newStatus) {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]');
+            const item = list.find(r => r.id === id);
+            if (!item) return;
+            item.status = newStatus;
+            localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(list));
+            renderAll();
+            logAudit(`Updated B2B Lead ${id} stage to ${newStatus}`);
+            showToast(`Lead ${id} moved to ${newStatus}.`);
+        }
+
+        function inspectLead(id) {
+            inspectedLeadId = id;
+            renderAll();
+        }
+
+        function runAiSourcingStrategy() {
+            const list = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]');
+            const lead = list.find(r => r.id === inspectedLeadId) || list[0];
+            if (!lead) return;
+            const out = document.getElementById('sourcing-ai-output');
+            out.classList.add('visible');
+            out.innerHTML = `
+                <div style="font-size:0.74rem; font-weight:800; color:var(--gold-light); text-transform:uppercase; margin-bottom:6px;">
+                    &#10024; AI Sourcing &amp; Customs Strategy for ${lead.id} (${lead.manufacturer})
+                </div>
+                <p style="margin-bottom:6px;"><strong>1. Direct Purchasing Channel:</strong> Execute PO via Send Eazy's registered US business entity to unlock tier-1 wholesale distributor pricing and bypass international export restrictions.</p>
+                <p style="margin-bottom:6px;"><strong>2. Consolidation &amp; Freight Routing:</strong> Route cargo to Miami air/ocean hub (Amerijet Express for priority under 500 lbs; 20ft/40ft FCL consolidation for palletized bulk).</p>
+                <p><strong>3. Guyana GRA Readiness:</strong> Ensure supplier provides itemized Commercial Invoice + Certificate of Origin; apply 5% Send Eazy procurement service charge + 14% VAT on service fee in Tax Invoice.</p>
+            `;
+        }
+
+        function generateNetworkBriefing() {
+            const pipes = JSON.parse(localStorage.getItem(STORAGE_KEY_PIPELINES) || '[]');
+            const projs = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '[]');
+            const leads = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]');
+            const out = document.getElementById('network-ai-output');
+            out.classList.add('visible');
+            out.innerHTML = `
+                <strong style="color:var(--gold-light);">EXECUTIVE INTELLIGENCE BRIEFING (${new Date().toLocaleDateString()}):</strong><br>
+                &bull; <strong>Corridor Health:</strong> ${pipes.length} active international pipelines operating across China, US, South Korea, Turkey, and Pakistan.<br>
+                &bull; <strong>High-Value Innovation Queue:</strong> ${projs.length} specialized projects tracked—prioritize CJIA/Port Georgetown customs clearance for active arrivals.<br>
+                &bull; <strong>US B2B Wholesale Pipeline:</strong> ${leads.length} active B2B sourcing inquiries awaiting USD/GYD quotation conversion in the Partner Portal.
+            `;
+        }
+
+        // --- Master Render ---
+        function renderAll() {
+            const pipes = JSON.parse(localStorage.getItem(STORAGE_KEY_PIPELINES) || '[]');
+            const projs = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '[]');
+            const leads = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]');
+            const vault = JSON.parse(localStorage.getItem(STORAGE_KEY_VAULT) || '[]');
+
+            document.getElementById('kpi-pipelines').textContent = pipes.length;
+            document.getElementById('kpi-projects').textContent = projs.length;
+            document.getElementById('kpi-leads').textContent = leads.length;
+            document.getElementById('kpi-vault').textContent = vault.length || 5;
+
+            // Overview Tables
+            document.getElementById('overview-pipelines-body').innerHTML = pipes.slice(0, 5).map(p => `
+                <tr>
+                    <td><strong>${p.origin}</strong></td>
+                    <td>${p.frequency}</td>
+                    <td class="mono">${p.leadTime}</td>
+                    <td><span class="${p.status === 'Operational' ? 'dot-live' : 'dot-warn'}"></span>${p.status}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('overview-leads-body').innerHTML = leads.slice(0, 5).map(r => `
+                <tr>
+                    <td class="mono" style="font-weight:700;">${r.id}</td>
+                    <td><strong>${r.client || 'Partner Entity'}</strong><br><span style="font-size:0.74rem; color:var(--zinc-500);">${r.specs.slice(0, 52)}...</span></td>
+                    <td><span class="cat-pill">${r.status}</span></td>
+                </tr>
+            `).join('');
+
+            // Pipelines Full Table
+            document.getElementById('pipelines-table-body').innerHTML = pipes.map(p => `
+                <tr>
+                    <td><strong>${p.origin}</strong></td>
+                    <td>${p.cargo}</td>
+                    <td>${p.frequency}</td>
+                    <td class="mono">${p.leadTime}</td>
+                    <td>
+                        <select class="status-select" onchange="updatePipelineStatus('${p.id}', this.value)">
+                            <option value="Operational" ${p.status === 'Operational' ? 'selected' : ''}>Operational</option>
+                            <option value="Allocation Open" ${p.status === 'Allocation Open' ? 'selected' : ''}>Allocation Open</option>
+                            <option value="Port Delay" ${p.status === 'Port Delay' ? 'selected' : ''}>Port Delay</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger-ghost" onclick="deletePipeline('${p.id}')">Remove</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Innovation Cards
+            document.getElementById('innovation-cards-grid').innerHTML = projs.map(p => `
+                <div class="inno-card">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+                            <span class="cat-pill">${p.category}</span>
+                            <span class="mono" style="font-size:0.74rem; color:var(--zinc-500);">${p.id}</span>
+                        </div>
+                        <h4 style="font-size:1.02rem; font-weight:800; margin-bottom:0.25rem;">${p.name}</h4>
+                        <div style="font-size:0.8rem; font-weight:700; color:var(--gold-dark); margin-bottom:0.5rem;">Client: ${p.client}</div>
+                        <p style="font-size:0.8rem; color:var(--zinc-600);">Milestone: ${p.milestone}</p>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding-top:0.75rem; border-top:1px solid var(--zinc-200);">
+                        <select class="status-select" onchange="updateProjectStatus('${p.id}', this.value)">
+                            <option value="Planning" ${p.status === 'Planning' ? 'selected' : ''}>Planning</option>
+                            <option value="In Transit" ${p.status === 'In Transit' ? 'selected' : ''}>In Transit</option>
+                            <option value="Clearing" ${p.status === 'Clearing' ? 'selected' : ''}>GRA Clearing</option>
+                            <option value="Deployed" ${p.status === 'Deployed' ? 'selected' : ''}>Deployed</option>
+                        </select>
+                        <button type="button" class="btn btn-dark" style="padding:0.38rem 0.7rem; font-size:0.74rem;" onclick="generateProjectRoadmap('${p.id}')">&#10024; Roadmap AI</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Procurement Table
+            document.getElementById('procurement-table-body').innerHTML = leads.map(r => `
+                <tr>
+                    <td class="mono" style="font-weight:700;">${r.id}</td>
+                    <td><strong>${r.client || 'B2B Partner'}</strong></td>
+                    <td><strong>${r.pillar}</strong><br><span style="font-size:0.74rem; color:var(--zinc-500);">${r.manufacturer}</span></td>
+                    <td>${r.specs}</td>
+                    <td>
+                        <select class="status-select" onchange="updateLeadStatus('${r.id}', this.value)">
+                            <option value="New Lead" ${r.status.includes('New Lead') ? 'selected' : ''}>New Lead</option>
+                            <option value="Sourcing" ${r.status.includes('Sourcing') ? 'selected' : ''}>Sourcing</option>
+                            <option value="Quoted" ${r.status === 'Quoted' ? 'selected' : ''}>Quoted</option>
+                            <option value="Ordered" ${r.status === 'Ordered' ? 'selected' : ''}>Ordered</option>
+                            <option value="Fulfilled" ${r.status === 'Fulfilled' ? 'selected' : ''}>Fulfilled</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-outline-light" style="padding:0.35rem 0.7rem; font-size:0.74rem;" onclick="inspectLead('${r.id}')">Inspect</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Inspector Details
+            const activeLead = leads.find(r => r.id === inspectedLeadId) || leads[0];
+            if (activeLead) {
+                inspectedLeadId = activeLead.id;
+                document.getElementById('insp-id').textContent = `INSPECTING LEAD: ${activeLead.id} • ${activeLead.status.toUpperCase()}`;
+                document.getElementById('insp-title').textContent = `${activeLead.client || 'B2B Partner'} — ${activeLead.manufacturer}`;
+                document.getElementById('insp-details').innerHTML = `
+                    <div style="background:var(--zinc-900); padding:0.75rem; border-radius:6px; border:1px solid var(--zinc-800);">
+                        <div style="font-size:0.68rem; color:var(--zinc-400); text-transform:uppercase;">Division</div>
+                        <div style="font-weight:700; font-size:0.85rem;">${activeLead.pillar}</div>
+                    </div>
+                    <div style="background:var(--zinc-900); padding:0.75rem; border-radius:6px; border:1px solid var(--zinc-800);">
+                        <div style="font-size:0.68rem; color:var(--zinc-400); text-transform:uppercase;">Urgency</div>
+                        <div style="font-weight:700; font-size:0.85rem;">${activeLead.urgency}</div>
+                    </div>
+                    <div style="background:var(--zinc-900); padding:0.75rem; border-radius:6px; border:1px solid var(--zinc-800);">
+                        <div style="font-size:0.68rem; color:var(--zinc-400); text-transform:uppercase;">Specifications</div>
+                        <div style="font-weight:600; font-size:0.82rem;">${activeLead.specs}</div>
+                    </div>
+                `;
+            }
+
+            renderAudit();
+        }
+
+        function renderAudit() {
+            const logs = JSON.parse(localStorage.getItem(STORAGE_KEY_AUDIT) || '[]');
+            const tbody = document.getElementById('cmd-audit-body');
+            if (!tbody) return;
+            tbody.innerHTML = logs.length === 0
+                ? `<tr><td colspan="4" style="color:var(--zinc-500);">No staff actions recorded yet.</td></tr>`
+                : logs.map(l => `
+                    <tr>
+                        <td class="mono" style="font-size:0.74rem; color:var(--zinc-500);">${l.timestamp}</td>
+                        <td><strong>${l.operator}</strong></td>
+                        <td><span style="font-size:0.75rem; font-weight:700; color:var(--gold-dark);">${l.roleTitle}</span></td>
+                        <td>${l.action}</td>
+                    </tr>
+                `).join('');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-msg');
+            document.getElementById('toast-text').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3200);
+        }
+    </script>
+</body>
+</html>
