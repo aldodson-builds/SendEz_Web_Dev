@@ -465,6 +465,8 @@
             color: var(--zinc-500);
         }
 
+        .form-select[disabled] { opacity: 0.6; }
+
         .demo-bypass button {
             background: none;
             border: none;
@@ -1442,13 +1444,6 @@
             align-items: center;
             gap: 10px;
         }
-        .preview-banner {
-            background: #fef3c7;
-            color: #78350f;
-            text-align: center;
-            font-size: 0.8rem;
-            padding: 0.5rem 1rem;
-        }
         @media (max-width: 560px) {
             .navbar .brand-sub, .onboard-nav .brand-sub, .gate-nav .brand-sub { display: none; }
             .navbar .btn, .onboard-nav .btn, .gate-nav .btn { padding: 0.55rem 0.7rem; font-size: 0.76rem; white-space: nowrap; }
@@ -1463,9 +1458,6 @@
     </style>
 </head>
 <body>
-    <div class="preview-banner" role="note">
-        <strong>Preview.</strong> Sample data only. Anything entered stays in this browser and is not sent to Send Eazy. Please do not enter real client information.
-    </div>
 
     <!-- =========================================================
          VIEW 1: 3-STEP PARTNER ONBOARDING PROTOCOL
@@ -1521,7 +1513,7 @@
             </div>
 
             <div class="wizard-card">
-                <div class="wizard-steps">
+                <div class="wizard-steps" id="wizard-steps">
                     <div class="step-indicator active" id="step-ind-1">
                         <div class="step-circle">1</div>
                         <span class="step-label">Entity</span>
@@ -1536,6 +1528,11 @@
                     </div>
                 </div>
 
+                <div id="account-notice" style="display:none; margin-bottom:1rem;">
+                    <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:0.35rem;" id="account-notice-title"></h3>
+                    <p style="font-size:0.85rem; color:var(--zinc-400);" id="account-notice-text"></p>
+                    <button type="button" class="btn btn-outline" style="margin-top:1rem;" data-act="signOut">Sign Out</button>
+                </div>
                 <form id="onboarding-form">
                     <!-- Step 1 -->
                     <div class="wizard-panel active" id="wizard-step-1">
@@ -1563,7 +1560,7 @@
 
                         <div class="wizard-actions">
                             <span style="font-size:0.75rem; color:var(--zinc-500);">Step 1 of 3</span>
-                            <button type="button" class="btn btn-gold" onclick="nextWizardStep(2)">Continue to Focus &rarr;</button>
+                            <button type="button" class="btn btn-gold" data-act="step" data-arg="2">Continue to Focus &rarr;</button>
                         </div>
                     </div>
 
@@ -1573,21 +1570,21 @@
                         <p style="font-size:0.8rem; color:var(--zinc-400); margin-bottom:1.25rem;">Select the primary Send Eazy division you are integrating with.</p>
 
                         <div class="focus-grid" id="focus-options">
-                            <div class="focus-option selected" data-value="Global Supply Chain Pipelines" onclick="selectFocus(this)">
+                            <div class="focus-option selected" data-value="Global Supply Chain Pipelines" data-act="pickFocus">
                                 <div>
                                     <strong>Global Supply Chain Pipelines</strong>
                                     <small>Direct factory sourcing &amp; container freight (China, Korea, Turkey, Pakistan)</small>
                                 </div>
                                 <div class="radio-dot"></div>
                             </div>
-                            <div class="focus-option" data-value="US B2B Wholesale Procurement" onclick="selectFocus(this)">
+                            <div class="focus-option" data-value="US B2B Wholesale Procurement" data-act="pickFocus">
                                 <div>
                                     <strong>US B2B Wholesale Procurement</strong>
                                     <small>Direct purchasing from US manufacturers via our registered US entity</small>
                                 </div>
                                 <div class="radio-dot"></div>
                             </div>
-                            <div class="focus-option" data-value="High-Value Innovation Projects" onclick="selectFocus(this)">
+                            <div class="focus-option" data-value="High-Value Innovation Projects" data-act="pickFocus">
                                 <div>
                                     <strong>High-Value Innovation Projects</strong>
                                     <small>Specialized assets: Agri-drones, cinema packages, prefab structures</small>
@@ -1597,8 +1594,8 @@
                         </div>
 
                         <div class="wizard-actions">
-                            <button type="button" class="btn btn-outline" onclick="nextWizardStep(1)">&larr; Back</button>
-                            <button type="button" class="btn btn-gold" onclick="nextWizardStep(3)">Continue to Credentials &rarr;</button>
+                            <button type="button" class="btn btn-outline" data-act="step" data-arg="1">&larr; Back</button>
+                            <button type="button" class="btn btn-gold" data-act="step" data-arg="3">Continue to Credentials &rarr;</button>
                         </div>
                     </div>
 
@@ -1621,15 +1618,15 @@
                         </div>
 
                         <div class="wizard-actions">
-                            <button type="button" class="btn btn-outline" onclick="nextWizardStep(2)">&larr; Back</button>
-                            <button type="submit" class="btn btn-gold">Activate Partner Console &check;</button>
+                            <button type="button" class="btn btn-outline" data-act="step" data-arg="2">&larr; Back</button>
+                            <button type="submit" class="btn btn-gold">Submit Application &rarr;</button>
                         </div>
                     </div>
                 </form>
 
-                <div class="demo-bypass">
-                    Already an existing Send Eazy commercial client? 
-                    <button type="button" onclick="loadDemoPartner()">Launch Demo Partner Account</button>
+                <div class="demo-bypass" id="have-account">
+                    Already a Send Eazy partner?
+                    <button type="button" data-act="openSignIn">Sign In</button>
                 </div>
             </div>
         </main>
@@ -1658,27 +1655,27 @@
 
                 <div class="partner-badge-card" id="sidebar-badge-card">
                     <span class="tier-pill" id="sidebar-role-pill">Verified B2B Partner</span>
-                    <div class="partner-company-name" id="sidebar-company">Sample Client Ltd.</div>
-                    <div class="partner-id-text mono" id="sidebar-partner-id">ID: SEL-GY-8841</div>
+                    <div class="partner-company-name" id="sidebar-company"></div>
+                    <div class="partner-id-text mono" id="sidebar-partner-id"></div>
                 </div>
 
                 <nav class="nav-menu" aria-label="Portal Navigation">
-                    <button class="nav-item active" onclick="switchTab('tracking', this)">
+                    <button class="nav-item active" data-act="tab" data-arg="tracking">
                         <span>&#9673;</span> Live Consignments
                     </button>
-                    <button class="nav-item" onclick="switchTab('vault', this)">
+                    <button class="nav-item" data-act="tab" data-arg="vault">
                         <span>&#128451;</span> GRA / Customs Vault
                     </button>
-                    <button class="nav-item" onclick="switchTab('invoices', this)">
+                    <button class="nav-item" data-act="tab" data-arg="invoices">
                         <span>&#128179;</span> Quotations &amp; Invoices
                     </button>
-                    <button class="nav-item" onclick="switchTab('corridors', this)">
+                    <button class="nav-item" data-act="tab" data-arg="corridors">
                         <span>&#9737;</span> Global Corridors
                     </button>
-                    <button class="nav-item" onclick="switchTab('requests', this)">
+                    <button class="nav-item" data-act="tab" data-arg="requests">
                         <span>&#9998;</span> Submitted Requests
                     </button>
-                    <button class="nav-item" onclick="switchTab('profile', this)">
+                    <button class="nav-item" data-act="tab" data-arg="profile">
                         <span>&#9881;</span> <span id="nav-profile-label">Entity Credentials</span>
                     </button>
                 </nav>
@@ -1687,9 +1684,9 @@
                     <div>Georgetown HQ: 288 Middle St.</div>
                     <div>Desk: +592 624 7729</div>
                     <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
-                        <button type="button" onclick="openStaffLoginModal()" id="sidebar-staff-switch-btn" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem; flex:1; border-color:var(--gold-dark); color:var(--gold-light);">Staff Login</button>
+                        <a href="command-center.html" id="sidebar-command-link" class="btn btn-outline" style="display:none; padding:0.4rem 0.65rem; font-size:0.72rem; flex:1; border-color:var(--gold-dark); color:var(--gold-light);">Command Center</a>
                         <a href="index.html" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem;">Main Site</a>
-                        <button type="button" onclick="resetPartnerProfile()" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem;">Reset</button>
+                        <button type="button" data-act="signOut" class="btn btn-outline" style="padding:0.4rem 0.65rem; font-size:0.72rem;">Sign Out</button>
                     </div>
                 </div>
             </aside>
@@ -1702,8 +1699,8 @@
                         <p id="console-sub">Real-time node visibility across international corridors &amp; Georgetown customs.</p>
                     </div>
                     <div class="topbar-actions" id="topbar-actions">
-                        <button type="button" class="btn btn-dark" onclick="openDocModal()">&#8682; Upload GRA / Customs Doc</button>
-                        <button type="button" class="btn btn-gold" onclick="openRequestModal()">+ New Partner Request</button>
+                        <button type="button" class="btn btn-dark" data-act="openDocument">&#8682; Upload GRA / Customs Doc</button>
+                        <button type="button" class="btn btn-gold" data-act="openRequest">+ New Partner Request</button>
                     </div>
                 </div>
 
@@ -1711,22 +1708,22 @@
                 <div class="kpi-grid">
                     <div class="kpi-card">
                         <div class="kpi-title">Active Consignments</div>
-                        <div class="kpi-value" id="kpi-active-count">2</div>
-                        <div class="kpi-sub">1 in Georgetown Customs</div>
+                        <div class="kpi-value" id="kpi-active-count">–</div>
+                        <div class="kpi-sub" id="kpi-active-sub"></div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-title">GRA / Customs Vault</div>
-                        <div class="kpi-value" id="kpi-vault-count">5</div>
-                        <div class="kpi-sub" id="kpi-vault-sub">3 Verified &bull; 1 Action Needed</div>
+                        <div class="kpi-value" id="kpi-vault-count">–</div>
+                        <div class="kpi-sub" id="kpi-vault-sub"></div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-title">Open Sourcing Requests</div>
-                        <div class="kpi-value" id="kpi-requests-count">1</div>
-                        <div class="kpi-sub" style="color:var(--gold-dark);">Under US/China Review</div>
+                        <div class="kpi-value" id="kpi-requests-count">–</div>
+                        <div class="kpi-sub" style="color:var(--gold-dark);" id="kpi-requests-sub"></div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-title">Issued Tax Invoices</div>
-                        <div class="kpi-value" id="kpi-invoices-count">1</div>
+                        <div class="kpi-value" id="kpi-invoices-count">–</div>
                         <div class="kpi-sub">USD / GYD Dual-Currency</div>
                     </div>
                 </div>
@@ -1736,96 +1733,10 @@
                     <div class="panel-card">
                         <div class="panel-header">
                             <div class="panel-title">Active Shipment Node Telemetry</div>
-                            <span class="mono" style="font-size:0.75rem; color:var(--zinc-500);">SYNCED: GEORGETOWN OPS</span>
+                            <button type="button" class="btn btn-gold" id="btn-new-shipment" style="display:none; padding:0.45rem 0.9rem; font-size:0.78rem;" data-act="openModal" data-arg="shipment-modal">+ New Consignment</button>
                         </div>
 
-                        <!-- Consignment 1 -->
-                        <div class="shipment-card">
-                            <div class="shipment-top">
-                                <div>
-                                    <span class="shipment-id mono">SEL-10000001 &bull; US B2B PROCUREMENT</span>
-                                    <div class="shipment-title">Cinema Production &amp; Broadcast Equipment Suite</div>
-                                    <div class="shipment-meta">Origin: New York, USA &bull; Carrier: Amerijet Air Cargo &bull; Est. Delivery: Georgetown</div>
-                                </div>
-                                <span class="status-badge status-customs">GRA Customs Clearing</span>
-                            </div>
-
-                            <div class="node-track">
-                                <div class="node-step done">
-                                    <div class="node-step-head"><span>Node 01</span><span>&check;</span></div>
-                                    <div class="node-step-name">US Direct Purchase</div>
-                                    <div class="node-step-date">Verified &amp; Consolidated</div>
-                                </div>
-                                <div class="node-step done">
-                                    <div class="node-step-head"><span>Node 02</span><span>&check;</span></div>
-                                    <div class="node-step-name">Miami Air Hub</div>
-                                    <div class="node-step-date">Departed via Amerijet</div>
-                                </div>
-                                <div class="node-step current">
-                                    <div class="node-step-head"><span>Node 03</span><span>ACTIVE</span></div>
-                                    <div class="node-step-name">CJIA / GRA Clearance</div>
-                                    <div class="node-step-date">Assessment &amp; Duty Processing</div>
-                                </div>
-                                <div class="node-step">
-                                    <div class="node-step-head"><span>Node 04</span><span>PENDING</span></div>
-                                    <div class="node-step-name">Georgetown Handover</div>
-                                    <div class="node-step-date">288 Middle St. Dispatch</div>
-                                </div>
-                            </div>
-
-                            <div class="shipment-doc-strip">
-                                <div class="doc-mini-chips">
-                                    <span class="doc-mini-chip"><span style="color:var(--emerald);">&check;</span> Commercial Invoice</span>
-                                    <span class="doc-mini-chip"><span style="color:var(--emerald);">&check;</span> Air Waybill (AWB)</span>
-                                    <span class="doc-mini-chip"><span style="color:var(--amber);">&#9679;</span> GRA C72 Assessment (In Review)</span>
-                                </div>
-                                <button type="button" class="btn btn-outline-light" style="padding:0.35rem 0.75rem; font-size:0.75rem;" onclick="openVaultForConsignment('SEL-10000001')">Manage GRA Docs &rarr;</button>
-                            </div>
-                        </div>
-
-                        <!-- Consignment 2 -->
-                        <div class="shipment-card" style="margin-bottom:0;">
-                            <div class="shipment-top">
-                                <div>
-                                    <span class="shipment-id mono">SEL-CN-90412 &bull; CHINA PIPELINE</span>
-                                    <div class="shipment-title">Industrial 100% Solids Tropical-Grade Epoxy Resin System (20 Drums)</div>
-                                    <div class="shipment-meta">Origin: Shenzhen Hub, China &bull; SGS Pre-Shipment Inspected &bull; 40ft HC Ocean Consolidation</div>
-                                </div>
-                                <span class="status-badge status-transit">In Ocean Transit</span>
-                            </div>
-
-                            <div class="node-track">
-                                <div class="node-step done">
-                                    <div class="node-step-head"><span>Node 01</span><span>&check;</span></div>
-                                    <div class="node-step-name">Factory &amp; SGS QC</div>
-                                    <div class="node-step-date">SDS &amp; MSDS Verified</div>
-                                </div>
-                                <div class="node-step current">
-                                    <div class="node-step-head"><span>Node 02</span><span>ACTIVE</span></div>
-                                    <div class="node-step-name">Deepwater Vessel</div>
-                                    <div class="node-step-date">En Route to Port Georgetown</div>
-                                </div>
-                                <div class="node-step">
-                                    <div class="node-step-head"><span>Node 03</span><span>PENDING</span></div>
-                                    <div class="node-step-name">Port Demerara Berth</div>
-                                    <div class="node-step-date">Scheduled Arrival</div>
-                                </div>
-                                <div class="node-step">
-                                    <div class="node-step-head"><span>Node 04</span><span>PENDING</span></div>
-                                    <div class="node-step-name">Site Delivery</div>
-                                    <div class="node-step-date">Direct Crane Offload</div>
-                                </div>
-                            </div>
-
-                            <div class="shipment-doc-strip">
-                                <div class="doc-mini-chips">
-                                    <span class="doc-mini-chip"><span style="color:var(--emerald);">&check;</span> GHS SDS / MSDS Sheet</span>
-                                    <span class="doc-mini-chip"><span style="color:var(--emerald);">&check;</span> SGS Pre-Shipment Report</span>
-                                    <span class="doc-mini-chip"><span style="color:var(--red);">&#9888;</span> Certificate of Origin (Action Needed)</span>
-                                </div>
-                                <button type="button" class="btn btn-outline-light" style="padding:0.35rem 0.75rem; font-size:0.75rem;" onclick="openVaultForConsignment('SEL-CN-90412')">Upload Missing Doc &rarr;</button>
-                            </div>
-                        </div>
+                        <div id="shipments-list"></div>
                     </div>
                 </section>
 
@@ -1840,19 +1751,14 @@
                             <span id="vault-rbac-badge" class="mono" style="font-size:0.74rem; color:var(--gold-light); background:var(--zinc-900); border:1px solid var(--zinc-700); padding:0.4rem 0.75rem; border-radius:6px;">
                                 ACCESS: PARTNER CLIENT (READ / UPLOAD)
                             </span>
-                            <button type="button" class="btn btn-gold" onclick="openDocModal()">+ Upload Compliance Document</button>
+                            <button type="button" class="btn btn-gold" data-act="openDocument">+ Upload Compliance Document</button>
                         </div>
                     </div>
 
                     <div class="panel-card">
                         <div class="panel-header" style="flex-wrap:wrap; gap:0.75rem;">
                             <div class="panel-title">Consignment Compliance Records</div>
-                            <div class="vault-filter-bar" style="margin-bottom:0;">
-                                <button type="button" class="filter-chip active" onclick="filterVaultDocs('ALL', this)">All Consignments</button>
-                                <button type="button" class="filter-chip" onclick="filterVaultDocs('SEL-10000001', this)">SEL-10000001 (US B2B)</button>
-                                <button type="button" class="filter-chip" onclick="filterVaultDocs('SEL-CN-90412', this)">SEL-CN-90412 (China Epoxy)</button>
-                                <button type="button" class="filter-chip" onclick="filterVaultDocs('REQ-8821', this)">REQ-8821 (Container Homes)</button>
-                            </div>
+                            <div class="vault-filter-bar" id="vault-filters" style="margin-bottom:0;"></div>
                         </div>
 
                         <div class="table-wrap">
@@ -1875,7 +1781,7 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: QUOTATIONS & TAX INVOICES (OPTION C) -->
+                <!-- TAB 3: QUOTATIONS & TAX INVOICES  -->
                 <section id="tab-invoices" class="tab-section">
                     <div class="vault-banner">
                         <div>
@@ -1883,7 +1789,7 @@
                             <p>Official Send Eazy Logistics commercial billing (TIN # 016002577) with automated USD/GYD conversion, 5% Procurement Service Charge, 14% VAT, and GRA ARLF duty breakdown.</p>
                         </div>
                         <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-gold" id="btn-generate-invoice" onclick="openQuoteBuilderModal()">+ Generate Tax Invoice / Quote</button>
+                            <button type="button" class="btn btn-gold" id="btn-generate-invoice" data-act="openInvoice">+ Generate Tax Invoice / Quote</button>
                         </div>
                     </div>
 
@@ -1913,15 +1819,15 @@
                     </div>
 
                     <!-- Live Official Tax Invoice Document Preview -->
-                    <div class="panel-card">
+                    <div class="panel-card" id="invoice-viewer">
                         <div class="panel-header" style="flex-wrap:wrap; gap:0.75rem;">
                             <div class="panel-title">
                                 <span>&#128196;</span> Official Tax Invoice Document Viewer
-                                <span id="active-invoice-badge" class="shipment-id mono" style="margin-bottom:0; margin-left:6px;">SEL10000001</span>
+                                <span id="active-invoice-badge" class="shipment-id mono" style="margin-bottom:0; margin-left:6px;"></span>
                             </div>
                             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-outline-light" style="padding:0.4rem 0.85rem; font-size:0.78rem;" onclick="toggleInvoiceApproval()" id="inv-approve-btn">&check; Approve / Mark Paid</button>
-                                <button type="button" class="btn btn-dark" style="padding:0.4rem 0.85rem; font-size:0.78rem;" onclick="window.print()">&#128424; Print / Save PDF</button>
+                                <button type="button" class="btn btn-outline-light" style="padding:0.4rem 0.85rem; font-size:0.78rem;" data-act="toggleInvoicePaid" id="inv-approve-btn">&check; Approve / Mark Paid</button>
+                                <button type="button" class="btn btn-dark" style="padding:0.4rem 0.85rem; font-size:0.78rem;" data-act="print">&#128424; Print / Save PDF</button>
                             </div>
                         </div>
 
@@ -1938,7 +1844,7 @@
                     <div class="panel-card">
                         <div class="panel-header">
                             <div class="panel-title">Verified International Supply Pipelines</div>
-                            <button type="button" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.78rem;" onclick="openRequestModal('Global Supply Chain')">Request Corridor Allocation</button>
+                            <button type="button" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.78rem;" data-act="openRequest" data-arg="Global Supply Chain">Request Corridor Allocation</button>
                         </div>
                         <div class="table-wrap">
                             <table>
@@ -1951,43 +1857,7 @@
                                         <th>Corridor Status</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>China (Shenzhen / Ningbo)</strong></td>
-                                        <td>Industrial machinery, prefab structures, epoxy systems, solar</td>
-                                        <td>Weekly FCL / LCL</td>
-                                        <td class="mono">38 – 45 Days</td>
-                                        <td><span class="dot-live"></span>Operational (Primary)</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>United States (Miami / NY)</strong></td>
-                                        <td>Direct B2B wholesale equipment, commercial tech, MRO parts</td>
-                                        <td>Twice Weekly Air / Sea</td>
-                                        <td class="mono">3 – 14 Days</td>
-                                        <td><span class="dot-live"></span>Operational (US Entity)</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>South Korea (Busan)</strong></td>
-                                        <td>Agri-tech robotics, high-spec electronics, commercial vehicles</td>
-                                        <td>Bi-Weekly</td>
-                                        <td class="mono">35 – 42 Days</td>
-                                        <td><span class="dot-live"></span>Active Pipeline</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Turkey (Istanbul / Mersin)</strong></td>
-                                        <td>Architectural finishes, steel fabrication, commercial textiles</td>
-                                        <td>Bi-Weekly</td>
-                                        <td class="mono">28 – 34 Days</td>
-                                        <td><span class="dot-live"></span>Active Pipeline</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Pakistan (Karachi / Sialkot)</strong></td>
-                                        <td>Industrial safety gear, medical consumables, technical textiles</td>
-                                        <td>Monthly / On-Demand</td>
-                                        <td class="mono">40 – 48 Days</td>
-                                        <td><span class="dot-warn"></span>Allocation Open</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="corridors-table-body"></tbody>
                             </table>
                         </div>
                     </div>
@@ -1998,7 +1868,7 @@
                     <div class="panel-card">
                         <div class="panel-header">
                             <div class="panel-title">Partner Sourcing &amp; Project Inquiries</div>
-                            <button type="button" class="btn btn-gold" style="padding:0.45rem 0.9rem; font-size:0.78rem;" onclick="openRequestModal()">+ Submit New Request</button>
+                            <button type="button" class="btn btn-gold" style="padding:0.45rem 0.9rem; font-size:0.78rem;" data-act="openRequest">+ Submit New Request</button>
                         </div>
                         <div class="table-wrap">
                             <table>
@@ -2026,8 +1896,7 @@
                         <div class="panel-header" style="flex-wrap:wrap; gap:0.75rem;">
                             <div class="panel-title" id="profile-panel-title">Registered Partner Profile</div>
                             <div style="display:flex; gap:0.5rem;">
-                                <button type="button" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.78rem;" onclick="openStaffLoginModal()">Switch Staff / Client Role</button>
-                                <button type="button" class="btn btn-outline-light" style="padding:0.45rem 0.9rem; font-size:0.78rem;" onclick="resetPartnerProfile()">Sign Out / Reset</button>
+                                <button type="button" class="btn btn-outline-light" style="padding:0.45rem 0.9rem; font-size:0.78rem;" data-act="signOut">Sign Out</button>
                             </div>
                         </div>
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1.25rem;">
@@ -2067,7 +1936,7 @@
                     <div class="panel-card" id="staff-audit-panel" style="display:none;">
                         <div class="panel-header">
                             <div class="panel-title">&#128272; Command Center Staff Security &amp; Action Audit Log</div>
-                            <span class="mono" style="font-size:0.74rem; color:var(--zinc-500);">SESSION TRACKED</span>
+                            <span class="mono" style="font-size:0.74rem; color:var(--zinc-500);">GUYANA TIME</span>
                         </div>
                         <div class="table-wrap">
                             <table>
@@ -2091,62 +1960,91 @@
     </div>
 
     <!-- =========================================================
-         MODAL: ROLE-BASED EMPLOYEE COMMAND LOGIN (OPTION D)
+         MODAL: SIGN IN
     ========================================================= -->
-    <div class="modal-backdrop" id="staff-login-modal" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
-        <div class="modal-box" style="max-width: 540px;">
+    <div class="modal-backdrop" id="signin-modal" role="dialog" aria-modal="true" aria-labelledby="signin-title">
+        <div class="modal-box" style="max-width: 440px;">
             <div class="modal-header">
-                <h3 id="staff-modal-title"><span style="color:var(--gold-light);">&#128274;</span> Send Eazy Employee Command Center</h3>
-                <button type="button" class="modal-close" onclick="closeStaffLoginModal()" aria-label="Close modal">&times;</button>
+                <h3 id="signin-title"><span style="color:var(--gold-light);">&#128274;</span> Sign In</h3>
+                <button type="button" class="modal-close" data-act="closeModal" data-arg="signin-modal" aria-label="Close">&times;</button>
             </div>
-            <form id="staff-login-form">
+            <form id="email-form">
                 <div class="modal-body">
-                    <p style="font-size:0.8rem; color:var(--zinc-400); margin-bottom:1rem;">
-                        Select an operational division and staff email to preview the staff view.
-                    </p>
-
-                    <label class="form-label">1. Select Staff Operational Role *</label>
-                    <div class="role-preset-grid" id="staff-role-presets">
-                        <div class="role-preset-card selected" data-role="EXEC_ADMIN" onclick="selectStaffRolePreset(this)">
-                            <div>
-                                <strong style="display:block; font-size:0.85rem; color:var(--white);">Executive Command Admin</strong>
-                                <small style="font-size:0.73rem; color:var(--zinc-400);">Full Global Access: Quoting, Invoice Approval, GRA Verification &amp; Pipelines</small>
-                            </div>
-                            <span class="staff-role-pill role-exec" style="margin-bottom:0;">FULL</span>
-                        </div>
-                        <div class="role-preset-card" data-role="US_PROCUREMENT" onclick="selectStaffRolePreset(this)">
-                            <div>
-                                <strong style="display:block; font-size:0.85rem; color:var(--white);">US B2B Procurement Specialist</strong>
-                                <small style="font-size:0.73rem; color:var(--zinc-400);">US Manufacturer Sourcing, Tax Invoice Generation &amp; Request Triage</small>
-                            </div>
-                            <span class="staff-role-pill role-us" style="margin-bottom:0;">US DESK</span>
-                        </div>
-                        <div class="role-preset-card" data-role="GY_CUSTOMS" onclick="selectStaffRolePreset(this)">
-                            <div>
-                                <strong style="display:block; font-size:0.85rem; color:var(--white);">Guyana Customs &amp; Logistics Manager</strong>
-                                <small style="font-size:0.73rem; color:var(--zinc-400);">GRA Document Verification, C72 Clearance &amp; Georgetown Handover</small>
-                            </div>
-                            <span class="staff-role-pill role-gy" style="margin-bottom:0;">GY DESK</span>
-                        </div>
-                    </div>
-
-                    <div style="margin-bottom:0.9rem;">
-                        <div>
-                            <label class="form-label" for="staff-email">Send Eazy Staff Email *</label>
-                            <input type="email" id="staff-email" class="form-input" value="director@sendeazy.gy" required>
-                        </div>
-                    </div>
-
-                    <div style="background:var(--obsidian); border:1px solid var(--zinc-800); border-radius:6px; padding:0.65rem 0.85rem; font-size:0.75rem; color:var(--zinc-400);">
-                        Staff preview with sample data. Secure staff logins are coming with the full portal.
-                    </div>
+                    <label class="form-label" for="signin-email">Your email address</label>
+                    <input type="email" id="signin-email" class="form-input" autocomplete="email" required>
+                    <p style="font-size:0.8rem; color:var(--zinc-400); margin-top:0.75rem;">We will email you a sign-in code. There is no password to remember.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-gold">Email Me a Code &rarr;</button>
+                </div>
+            </form>
+            <form id="code-form" style="display:none;">
+                <div class="modal-body">
+                    <p style="font-size:0.85rem; color:var(--zinc-200); margin-bottom:1rem;">We sent an email to <strong id="code-email"></strong>. Enter the code from it, or open the link in it on this device.</p>
+                    <label class="form-label" for="signin-code">Sign-in code</label>
+                    <input type="text" id="signin-code" class="form-input mono" inputmode="numeric" autocomplete="one-time-code" required>
                 </div>
                 <div class="modal-footer" style="justify-content:space-between;">
-                    <button type="button" class="btn btn-outline" onclick="switchToPartnerMode()">Switch to Client View</button>
-                    <div style="display:flex; gap:0.6rem;">
-                        <button type="button" class="btn btn-outline" onclick="closeStaffLoginModal()">Cancel</button>
-                        <button type="submit" class="btn btn-gold">Authenticate Staff Session &rarr;</button>
+                    <button type="button" class="btn btn-outline" data-act="useOtherEmail">Use another email</button>
+                    <button type="submit" class="btn btn-gold">Sign In &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: NEW CONSIGNMENT (STAFF)
+    ========================================================= -->
+    <div class="modal-backdrop" id="shipment-modal" role="dialog" aria-modal="true" aria-labelledby="shipment-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="shipment-modal-title">New Consignment</h3>
+                <button type="button" class="modal-close" data-act="closeModal" data-arg="shipment-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="shipment-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="sh-partner">Partner *</label>
+                        <select id="sh-partner" class="form-select" data-partners required></select>
                     </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sh-title">Cargo Description *</label>
+                        <input type="text" id="sh-title" class="form-input" required>
+                    </div>
+                    <div class="urgency-row" style="margin-bottom:1.1rem;">
+                        <div>
+                            <label class="form-label" for="sh-division">Division *</label>
+                            <select id="sh-division" class="form-select">
+                                <option>Global Supply Chain</option>
+                                <option>US B2B Procurement</option>
+                                <option>Innovation Project</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="sh-origin">Origin *</label>
+                            <input type="text" id="sh-origin" class="form-input" placeholder="e.g., Shenzhen, China" required>
+                        </div>
+                    </div>
+                    <div class="urgency-row" style="margin-bottom:1.1rem;">
+                        <div>
+                            <label class="form-label" for="sh-carrier">Carrier</label>
+                            <input type="text" id="sh-carrier" class="form-input" placeholder="e.g., Amerijet Air Cargo">
+                        </div>
+                        <div>
+                            <label class="form-label" for="sh-eta">Estimated Arrival</label>
+                            <input type="text" id="sh-eta" class="form-input" placeholder="e.g., Mid February 2027">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="sh-steps">Journey Steps, One per Line (up to 8) *</label>
+                        <textarea id="sh-steps" class="form-textarea" rows="4" required>Purchased &amp; consolidated
+Departed origin
+GRA customs clearance
+Georgetown handover</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-gold">Add Consignment &rarr;</button>
                 </div>
             </form>
         </div>
@@ -2159,15 +2057,15 @@
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="modal-title"><span style="color:var(--gold-light);">&#9889;</span> Submit New Partner Request</h3>
-                <button type="button" class="modal-close" onclick="closeRequestModal()" aria-label="Close modal">&times;</button>
+                <button type="button" class="modal-close" data-act="closeModal" data-arg="request-modal" aria-label="Close modal">&times;</button>
             </div>
             <form id="new-request-form">
                 <div class="modal-body">
                     <label class="form-label">1. Select Strategic Division *</label>
                     <div class="pillar-selector" id="modal-pillar-group">
-                        <button type="button" class="pillar-btn active" data-pillar="Global Supply Chain" onclick="selectRequestPillar(this)">Global Supply Chain</button>
-                        <button type="button" class="pillar-btn" data-pillar="US B2B Wholesale" onclick="selectRequestPillar(this)">US B2B Wholesale</button>
-                        <button type="button" class="pillar-btn" data-pillar="Innovation Asset" onclick="selectRequestPillar(this)">Innovation Asset</button>
+                        <button type="button" class="pillar-btn active" data-pillar="Global Supply Chain" data-act="pickPillar">Global Supply Chain</button>
+                        <button type="button" class="pillar-btn" data-pillar="US B2B Wholesale" data-act="pickPillar">US B2B Wholesale</button>
+                        <button type="button" class="pillar-btn" data-pillar="Innovation Asset" data-act="pickPillar">Innovation Asset</button>
                     </div>
 
                     <div class="form-group">
@@ -2192,7 +2090,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeRequestModal()">Cancel</button>
+                    <button type="button" class="btn btn-outline" data-act="closeModal" data-arg="request-modal">Cancel</button>
                     <button type="submit" class="btn btn-gold">Transmit to Command Center &rarr;</button>
                 </div>
             </form>
@@ -2206,19 +2104,14 @@
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="doc-modal-title"><span style="color:var(--gold-light);">&#128451;</span> Transmit GRA / Customs Document</h3>
-                <button type="button" class="modal-close" onclick="closeDocModal()" aria-label="Close modal">&times;</button>
+                <button type="button" class="modal-close" data-act="closeModal" data-arg="doc-modal" aria-label="Close modal">&times;</button>
             </div>
             <form id="doc-upload-form">
                 <div class="modal-body">
                     <div class="urgency-row" style="margin-bottom:1.1rem;">
                         <div>
                             <label class="form-label" for="doc-consignment">Linked Consignment / Request *</label>
-                            <select id="doc-consignment" class="form-select" required>
-                                <option value="SEL-10000001">SEL-10000001 (Cinema Suite - US)</option>
-                                <option value="SEL-CN-90412">SEL-CN-90412 (Epoxy Drums - China)</option>
-                                <option value="REQ-8821">REQ-8821 (20ft Container Offices)</option>
-                                <option value="GENERAL-ENTITY">Corporate TIN / General Compliance</option>
-                            </select>
+                            <select id="doc-consignment" class="form-select" required></select>
                         </div>
                         <div>
                             <label class="form-label" for="doc-category">Document Type *</label>
@@ -2236,12 +2129,16 @@
                     <div class="form-group">
                         <label class="form-label">Attach Document File (PDF, DOCX, XLSX, PNG) *</label>
                         <div class="upload-dropzone" id="upload-dropzone">
-                            <input type="file" id="doc-file-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onchange="handleFileSelect(this)">
+                            <input type="file" id="doc-file-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" data-change="pickFile">
                             <div style="font-size:1.4rem; color:var(--gold-light); margin-bottom:4px;">&#8682;</div>
-                            <div style="font-weight:700; font-size:0.88rem; color:var(--white);" id="dropzone-filename">Click or drag file here to attach</div>
-                            <div style="font-size:0.74rem; color:var(--zinc-400); margin-top:2px;">Preview only: the file name is listed, but the file is not uploaded</div>
+                            <div style="font-weight:700; font-size:0.88rem; color:var(--white);" id="dropzone-filename">Choose or drag a file here</div>
+                            <div style="font-size:0.74rem; color:var(--zinc-400); margin-top:2px;">Stored privately. Only your company and Send Eazy staff can open it. Up to 20 MB.</div>
                         </div>
                     </div>
+
+                    <label id="doc-reminder-row" style="display:none; font-size:0.82rem; margin-bottom:1rem; color:var(--zinc-200);">
+                        <input type="checkbox" id="doc-reminder"> Ask the partner for this document instead of attaching it
+                    </label>
 
                     <div class="form-group" style="margin-bottom:0;">
                         <label class="form-label" for="doc-notes">HS Code / Broker Notes (Optional)</label>
@@ -2249,8 +2146,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeDocModal()">Cancel</button>
-                    <button type="submit" class="btn btn-gold">Upload &amp; Sync with Command Center &rarr;</button>
+                    <button type="button" class="btn btn-outline" data-act="closeModal" data-arg="doc-modal">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Save Document &rarr;</button>
                 </div>
             </form>
         </div>
@@ -2263,18 +2160,22 @@
         <div class="modal-box" style="max-width: 720px; max-height: 92vh; display: flex; flex-direction: column;">
             <div class="modal-header">
                 <h3 id="qb-modal-title"><span style="color:var(--gold-light);">&#128179;</span> Command Center: Tax Invoice &amp; Quote Builder</h3>
-                <button type="button" class="modal-close" onclick="closeQuoteBuilderModal()" aria-label="Close modal">&times;</button>
+                <button type="button" class="modal-close" data-act="closeModal" data-arg="quote-builder-modal" aria-label="Close modal">&times;</button>
             </div>
             <form id="quote-builder-form" style="overflow-y: auto; flex: 1;">
                 <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="qb-partner">Partner Account</label>
+                        <select id="qb-partner" class="form-select" data-partners="Not a portal partner" data-change="fillInvoiceClient"></select>
+                    </div>
                     <div class="urgency-row" style="margin-bottom: 0.9rem;">
                         <div>
                             <label class="form-label" for="qb-client-name">Billed To (Entity Name) *</label>
-                            <input type="text" id="qb-client-name" class="form-input" required placeholder="e.g., SAMPLE CLIENT LTD.">
+                            <input type="text" id="qb-client-name" class="form-input" required placeholder="e.g., Demerara Industrial Holdings Ltd.">
                         </div>
                         <div>
                             <label class="form-label" for="qb-client-code">Client Code / TIN &amp; Email</label>
-                            <input type="text" id="qb-client-code" class="form-input mono" placeholder="e.g., SAMPLE-001 | procurement@company.gy">
+                            <input type="text" id="qb-client-code" class="form-input mono" placeholder="e.g., TIN 000000000 | procurement@company.gy">
                         </div>
                     </div>
 
@@ -2292,18 +2193,18 @@
                     <div class="urgency-row" style="margin-bottom: 1rem;">
                         <div>
                             <label class="form-label" for="qb-rate">Exchange Rate (1 USD to GYD) *</label>
-                            <input type="number" step="0.01" id="qb-rate" class="form-input mono" value="220" required oninput="recalcQuoteBuilderPreview()">
+                            <input type="number" step="0.01" id="qb-rate" class="form-input mono" value="220" required data-input="recalc">
                         </div>
                         <div>
                             <label class="form-label" for="qb-us-shipping">US Domestic Shipping &amp; Taxes (USD)</label>
-                            <input type="number" step="0.01" id="qb-us-shipping" class="form-input mono" value="150.00" oninput="recalcQuoteBuilderPreview()">
+                            <input type="number" step="0.01" id="qb-us-shipping" class="form-input mono" value="0" min="0" data-input="recalc">
                         </div>
                     </div>
 
                     <!-- Dynamic Line Items -->
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
                         <label class="form-label" style="margin-bottom:0;">Itemized Procurement Line Items (USD)</label>
-                        <button type="button" class="btn btn-outline" style="padding:0.25rem 0.65rem; font-size:0.72rem;" onclick="addQuoteBuilderLine()">+ Add Line Item</button>
+                        <button type="button" class="btn btn-outline" style="padding:0.25rem 0.65rem; font-size:0.72rem;" data-act="addLine">+ Add Line Item</button>
                     </div>
                     <div id="qb-lines-container" style="margin-bottom: 1rem;">
                         <!-- Populated via JS -->
@@ -2314,15 +2215,15 @@
                     <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.6rem; margin-bottom:1rem;">
                         <div>
                             <span style="font-size:0.7rem; color:var(--zinc-400); display:block; margin-bottom:3px;">Freight (GYD)</span>
-                            <input type="number" step="0.01" id="qb-freight-gyd" class="form-input mono" value="20000.00" oninput="recalcQuoteBuilderPreview()">
+                            <input type="number" step="0.01" id="qb-freight-gyd" class="form-input mono" value="0" min="0" data-input="recalc">
                         </div>
                         <div>
                             <span style="font-size:0.7rem; color:var(--zinc-400); display:block; margin-bottom:3px;">Insurance (GYD)</span>
-                            <input type="number" step="0.01" id="qb-insurance-gyd" class="form-input mono" value="10000.00" oninput="recalcQuoteBuilderPreview()">
+                            <input type="number" step="0.01" id="qb-insurance-gyd" class="form-input mono" value="0" min="0" data-input="recalc">
                         </div>
                         <div>
                             <span style="font-size:0.7rem; color:var(--zinc-400); display:block; margin-bottom:3px;">ARLF VAT-Incl. (GYD)</span>
-                            <input type="number" step="0.01" id="qb-arlf-gyd" class="form-input mono" value="50000.00" oninput="recalcQuoteBuilderPreview()">
+                            <input type="number" step="0.01" id="qb-arlf-gyd" class="form-input mono" value="0" min="0" data-input="recalc">
                         </div>
                     </div>
 
@@ -2347,7 +2248,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeQuoteBuilderModal()">Cancel</button>
+                    <button type="button" class="btn btn-outline" data-act="closeModal" data-arg="quote-builder-modal">Cancel</button>
                     <button type="submit" class="btn btn-gold">Issue Official Tax Invoice &rarr;</button>
                 </div>
             </form>
@@ -2360,1174 +2261,7 @@
         <span id="toast-text">Request synced with Send Eazy Command Center.</span>
     </div>
 
-    <script>
-        const STORAGE_KEY_PARTNER = 'sendeazy_partner_profile_v1';
-        const STORAGE_KEY_STAFF = 'sendeazy_staff_session_v1';
-        const STORAGE_KEY_AUDIT = 'sendeazy_staff_audit_v1';
-        const STORAGE_KEY_REQUESTS = 'sendeazy_partner_requests_v1';
-        const STORAGE_KEY_VAULT = 'sendeazy_partner_vault_v1';
-        const STORAGE_KEY_INVOICES = 'sendeazy_partner_invoices_v1';
-
-        let selectedFocusValue = 'Global Supply Chain Pipelines';
-        let selectedRequestPillar = 'Global Supply Chain';
-        let selectedStaffRoleKey = 'EXEC_ADMIN';
-        let currentVaultFilter = 'ALL';
-        let activeInvoiceId = 'SEL10000001';
-        let builderLines = [];
-
-        const STAFF_ROLES = {
-            EXEC_ADMIN: {
-                key: 'EXEC_ADMIN',
-                title: 'Executive Command Admin',
-                pillClass: 'role-exec',
-                badgeText: 'EXEC COMMAND ADMIN',
-                hub: 'Global HQ (Georgetown & US Entity)',
-                staffId: 'STF-EXEC-01',
-                permissions: {
-                    canVerifyGraDocs: true,
-                    canCreateInvoices: true,
-                    canApproveInvoices: true,
-                    canTriageRequests: true,
-                    canUploadDocs: true
-                },
-                permissionLabels: [
-                    'GRA Document Verification & Seal',
-                    'Multi-Currency Tax Invoice Builder',
-                    'Invoice Payment Approval & Release',
-                    'US & China Corridor Allocation',
-                    'Full Audit Log Access'
-                ]
-            },
-            US_PROCUREMENT: {
-                key: 'US_PROCUREMENT',
-                title: 'US B2B Procurement Specialist',
-                pillClass: 'role-us',
-                badgeText: 'US B2B DESK',
-                hub: 'United States Purchasing Entity',
-                staffId: 'STF-US-04',
-                permissions: {
-                    canVerifyGraDocs: false,
-                    canCreateInvoices: true,
-                    canApproveInvoices: false,
-                    canTriageRequests: true,
-                    canUploadDocs: true
-                },
-                permissionLabels: [
-                    'US Manufacturer Wholesale Sourcing',
-                    'Multi-Currency Quotation & Tax Invoice Builder',
-                    'Partner Inquiry Request Triage',
-                    'Commercial Invoice & AWB Upload'
-                ]
-            },
-            GY_CUSTOMS: {
-                key: 'GY_CUSTOMS',
-                title: 'Guyana Customs & Logistics Manager',
-                pillClass: 'role-gy',
-                badgeText: 'GY CUSTOMS DESK',
-                hub: '288 Middle Street, Georgetown',
-                staffId: 'STF-GY-02',
-                permissions: {
-                    canVerifyGraDocs: true,
-                    canCreateInvoices: false,
-                    canApproveInvoices: true,
-                    canTriageRequests: false,
-                    canUploadDocs: true
-                },
-                permissionLabels: [
-                    'GRA C72 & Certificate of Origin Verification',
-                    'SDS/MSDS & SGS Compliance Clearance',
-                    'Local Payment Receipt & Cargo Release',
-                    'CJIA & Port Demerara Node Dispatch'
-                ]
-            }
-        };
-
-        function getActiveStaffSession() {
-            const raw = localStorage.getItem(STORAGE_KEY_STAFF);
-            return raw ? JSON.parse(raw) : null;
-        }
-
-        function getCurrentPermissions() {
-            const staff = getActiveStaffSession();
-            if (staff && STAFF_ROLES[staff.roleKey]) {
-                return STAFF_ROLES[staff.roleKey].permissions;
-            }
-            return {
-                canVerifyGraDocs: false,
-                canCreateInvoices: false,
-                canApproveInvoices: false,
-                canTriageRequests: false,
-                canUploadDocs: true
-            };
-        }
-
-        function logStaffAudit(actionText) {
-            const staff = getActiveStaffSession();
-            if (!staff) return;
-            const logs = JSON.parse(localStorage.getItem(STORAGE_KEY_AUDIT) || '[]');
-            logs.unshift({
-                timestamp: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
-                operator: staff.name,
-                roleTitle: staff.roleTitle,
-                action: actionText
-            });
-            localStorage.setItem(STORAGE_KEY_AUDIT, JSON.stringify(logs.slice(0, 25)));
-            renderAuditLog();
-        }
-
-        const defaultInvoices = [
-            {
-                quoteNo: 'SEL10000001',
-                date: '8/19/2026',
-                validity: '30 Days',
-                paymentMethod: 'Cash, Cheque, PO or Bank Transfer.',
-                etaHeader: '2 Weeks',
-                billedToName: 'SAMPLE CLIENT LTD.',
-                billedToCode: 'SAMPLE-001',
-                billedToEmail: 'procurement@example.com',
-                vendor: 'Sample US Vendor',
-                etaRange: '9/4/2026 - 9/8/2026',
-                exchangeRate: 220,
-                usShippingUsd: 100.00,
-                freightGyd: 20000.00,
-                insuranceGyd: 10000.00,
-                arlfGyd: 50000.00,
-                totalPaidGyd: 0.00,
-                status: 'Issued / Clearing',
-                items: [
-                    { qty: 1, desc: 'CINEMA CAMERA BODY', sub: '- SAMPLE ITEM', unitUsd: 2000.00 },
-                    { qty: 2, desc: 'V-MOUNT BATTERY KIT', sub: '- SAMPLE ITEM', unitUsd: 250.00 },
-                    { qty: 1, desc: 'FIELD MONITOR', sub: '- SAMPLE ITEM', unitUsd: 300.00 }
-                ]
-            }
-        ];
-
-        const defaultRequests = [
-            {
-                id: 'REQ-8821',
-                pillar: 'Global Supply Chain',
-                manufacturer: 'Guangzhou Prefab Steel Structures (China)',
-                specs: '4x 20ft Expandable Container Offices (75mm PU Insulation, 110V/220V US Wiring)',
-                urgency: 'Standard Pipeline',
-                status: 'Sourcing & SGS Quote'
-            }
-        ];
-
-        const defaultVaultDocs = [
-            {
-                docId: 'DOC-9401',
-                consignmentId: 'SEL-10000001',
-                category: 'Commercial Invoice',
-                fileName: 'SEL10000001_Commercial_Invoice.pdf',
-                notes: 'Quoted in USD & GYD • ARLF & VAT breakdown attached',
-                uploadedAt: '2026-11-12',
-                status: 'GRA Verified'
-            },
-            {
-                docId: 'DOC-9402',
-                consignmentId: 'SEL-10000001',
-                category: 'GRA C72 / TIN Compliance',
-                fileName: 'Sample_TIN_C72_Assessment.pdf',
-                notes: 'CJIA Air Cargo Customs Clearance Queue',
-                uploadedAt: '2026-11-15',
-                status: 'Under Broker Review'
-            },
-            {
-                docId: 'DOC-9405',
-                consignmentId: 'SEL-CN-90412',
-                category: 'SDS / MSDS Hazmat Sheet',
-                fileName: '100Solids_Epoxy_GHS_SDS.pdf',
-                notes: 'Non-flammable 100% solids cycloaliphatic amine verification',
-                uploadedAt: '2026-11-10',
-                status: 'GRA Verified'
-            },
-            {
-                docId: 'DOC-9406',
-                consignmentId: 'SEL-CN-90412',
-                category: 'SGS / 3rd-Party QC Report',
-                fileName: 'SGS_Shenzhen_Batch_Inspection_90412.pdf',
-                notes: 'Pre-shipment drum seal & humidity cure verification passed',
-                uploadedAt: '2026-11-11',
-                status: 'GRA Verified'
-            },
-            {
-                docId: 'DOC-9409',
-                consignmentId: 'SEL-CN-90412',
-                category: 'Certificate of Origin',
-                fileName: 'Awaiting Factory Stamped CO Upload',
-                notes: 'Required prior to Port Demerara vessel berthing',
-                uploadedAt: 'Pending',
-                status: 'Action Required'
-            }
-        ];
-
-        // --- Initialization ---
-        document.addEventListener('DOMContentLoaded', () => {
-            if (!localStorage.getItem(STORAGE_KEY_VAULT)) {
-                localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(defaultVaultDocs));
-            }
-            if (!localStorage.getItem(STORAGE_KEY_INVOICES)) {
-                localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(defaultInvoices));
-            }
-            if (!localStorage.getItem(STORAGE_KEY_REQUESTS)) {
-                localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(defaultRequests));
-            }
-
-            const staffSession = getActiveStaffSession();
-            if (staffSession) {
-                renderStaffConsole(staffSession);
-                return;
-            }
-
-            const savedPartner = localStorage.getItem(STORAGE_KEY_PARTNER);
-            if (savedPartner) {
-                renderConsole(JSON.parse(savedPartner));
-            }
-        });
-
-        // --- Onboarding Wizard Logic ---
-        function nextWizardStep(stepNum) {
-            if (stepNum === 2) {
-                const company = document.getElementById('ob-company').value.trim();
-                if (!company) {
-                    document.getElementById('ob-company').focus();
-                    showToast('Please enter your registered business name.');
-                    return;
-                }
-            }
-
-            document.querySelectorAll('.wizard-panel').forEach(p => p.classList.remove('active'));
-            document.getElementById(`wizard-step-${stepNum}`).classList.add('active');
-
-            for (let i = 1; i <= 3; i++) {
-                const ind = document.getElementById(`step-ind-${i}`);
-                ind.classList.remove('active', 'completed');
-                if (i < stepNum) ind.classList.add('completed');
-                if (i === stepNum) ind.classList.add('active');
-            }
-        }
-
-        function selectFocus(el) {
-            document.querySelectorAll('.focus-option').forEach(opt => opt.classList.remove('selected'));
-            el.classList.add('selected');
-            selectedFocusValue = el.getAttribute('data-value');
-        }
-
-        document.getElementById('onboarding-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const profile = {
-                partnerId: 'SEL-GY-' + Math.floor(1000 + Math.random() * 9000),
-                company: document.getElementById('ob-company').value.trim(),
-                industry: document.getElementById('ob-industry').value,
-                tin: document.getElementById('ob-tin').value.trim() || 'Pending Verification',
-                focus: selectedFocusValue,
-                contact: document.getElementById('ob-contact').value.trim(),
-                email: document.getElementById('ob-email').value.trim(),
-                phone: document.getElementById('ob-phone').value.trim()
-            };
-
-            localStorage.setItem(STORAGE_KEY_PARTNER, JSON.stringify(profile));
-            if (!localStorage.getItem(STORAGE_KEY_REQUESTS)) {
-                localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(defaultRequests));
-            }
-
-            renderConsole(profile);
-            showToast('Partner entity verified. Welcome to Send Eazy.');
-        });
-
-        function loadDemoPartner() {
-            const demoProfile = {
-                partnerId: 'SEL-GY-3229',
-                company: 'Sample Client Ltd.',
-                industry: 'Media, Film & Government',
-                tin: 'SAMPLE-001',
-                focus: 'US B2B Wholesale Procurement',
-                contact: 'Senior Procurement Officer',
-                email: 'procurement@example.com',
-                phone: '+592 223 5055'
-            };
-            localStorage.setItem(STORAGE_KEY_PARTNER, JSON.stringify(demoProfile));
-            if (!localStorage.getItem(STORAGE_KEY_REQUESTS)) {
-                localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(defaultRequests));
-            }
-            renderConsole(demoProfile);
-            showToast('Loaded verified commercial partner session.');
-        }
-
-        function resetPartnerProfile() {
-            localStorage.removeItem(STORAGE_KEY_PARTNER);
-            localStorage.removeItem(STORAGE_KEY_STAFF);
-            document.getElementById('console-view').style.display = 'none';
-            document.getElementById('onboarding-view').style.display = 'flex';
-            nextWizardStep(1);
-        }
-
-        // --- Option D: Staff Authentication & RBAC Rendering ---
-        function openStaffLoginModal() {
-            document.getElementById('staff-login-modal').classList.add('open');
-        }
-
-        function closeStaffLoginModal() {
-            document.getElementById('staff-login-modal').classList.remove('open');
-        }
-
-        function selectStaffRolePreset(cardEl) {
-            document.querySelectorAll('.role-preset-card').forEach(c => c.classList.remove('selected'));
-            cardEl.classList.add('selected');
-            selectedStaffRoleKey = cardEl.getAttribute('data-role');
-
-            const emailMap = {
-                EXEC_ADMIN: 'director@sendeazy.gy',
-                US_PROCUREMENT: 'us.procurement@sendeazy.gy',
-                GY_CUSTOMS: 'customs.gy@sendeazy.gy'
-            };
-            document.getElementById('staff-email').value = emailMap[selectedStaffRoleKey] || 'staff@sendeazy.gy';
-        }
-
-        document.getElementById('staff-login-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const roleDef = STAFF_ROLES[selectedStaffRoleKey] || STAFF_ROLES.EXEC_ADMIN;
-            const email = document.getElementById('staff-email').value.trim();
-            const rawName = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-
-            const session = {
-                staffId: roleDef.staffId,
-                name: rawName,
-                email,
-                roleKey: roleDef.key,
-                roleTitle: roleDef.title,
-                hub: roleDef.hub,
-                loginTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-            };
-
-            localStorage.setItem(STORAGE_KEY_STAFF, JSON.stringify(session));
-            logStaffAudit(`Authenticated into Command Center (${roleDef.title})`);
-            closeStaffLoginModal();
-            renderStaffConsole(session);
-            showToast(`Staff Command Session Active: ${roleDef.title}`);
-        });
-
-        function switchToPartnerMode() {
-            localStorage.removeItem(STORAGE_KEY_STAFF);
-            closeStaffLoginModal();
-            const savedPartner = localStorage.getItem(STORAGE_KEY_PARTNER);
-            if (savedPartner) {
-                renderConsole(JSON.parse(savedPartner));
-            } else {
-                loadDemoPartner();
-            }
-            showToast('Switched to B2B Partner Client view.');
-        }
-
-        function renderStaffConsole(session) {
-            const roleDef = STAFF_ROLES[session.roleKey] || STAFF_ROLES.EXEC_ADMIN;
-            const perms = roleDef.permissions;
-
-            document.getElementById('onboarding-view').style.display = 'none';
-            document.getElementById('console-view').style.display = 'flex';
-
-            // Sidebar Staff Card
-            document.getElementById('sidebar-portal-subtitle').textContent = 'Command Center';
-            const badgeCard = document.getElementById('sidebar-badge-card');
-            badgeCard.className = 'staff-session-card';
-            const pill = document.getElementById('sidebar-role-pill');
-            pill.className = `staff-role-pill ${roleDef.pillClass}`;
-            pill.textContent = roleDef.badgeText;
-
-            document.getElementById('sidebar-company').textContent = session.name;
-            document.getElementById('sidebar-partner-id').textContent = `${roleDef.staffId} • ${session.email}`;
-            document.getElementById('nav-profile-label').textContent = 'Role & Audit Log';
-            document.getElementById('sidebar-staff-switch-btn').textContent = 'Switch Role';
-
-            // Topbar
-            document.getElementById('console-greeting').textContent = `Command Center: ${roleDef.title}`;
-            document.getElementById('console-sub').textContent = `Authenticated Operator: ${session.name} • Hub: ${roleDef.hub}`;
-
-            // Enforce RBAC on Topbar, Vault, and Invoice controls
-            const topActions = document.getElementById('topbar-actions');
-            topActions.innerHTML = `
-                <a href="command-center.html" class="btn btn-dark">Command Center</a>
-                <button type="button" class="btn btn-dark" onclick="openDocModal()">&#8682; Upload GRA / Customs Doc</button>
-                ${perms.canCreateInvoices
-                    ? `<button type="button" class="btn btn-gold" onclick="openQuoteBuilderModal()">+ New Tax Invoice / Quote</button>`
-                    : `<button type="button" class="btn btn-gold" onclick="openRequestModal()">+ Log B2B Lead</button>`
-                }
-            `;
-
-            document.getElementById('vault-rbac-badge').innerHTML = perms.canVerifyGraDocs
-                ? `<span style="color:var(--emerald);">&#9679;</span> GRA BROKER VERIFICATION: AUTHORIZED`
-                : `<span style="color:var(--amber);">&#9679;</span> GRA VERIFICATION: VIEW / UPLOAD ONLY`;
-
-            const genInvBtn = document.getElementById('btn-generate-invoice');
-            if (genInvBtn) {
-                genInvBtn.style.display = perms.canCreateInvoices ? 'inline-flex' : 'none';
-            }
-
-            const approveBtn = document.getElementById('inv-approve-btn');
-            if (approveBtn) {
-                approveBtn.style.display = perms.canApproveInvoices ? 'inline-flex' : 'none';
-            }
-
-            // Profile & RBAC Tab
-            document.getElementById('profile-panel-title').textContent = 'Authenticated Staff Operator & Permissions';
-            document.getElementById('prof-lbl-1').textContent = 'Staff Operator';
-            document.getElementById('prof-company').textContent = session.name;
-            document.getElementById('prof-lbl-2').textContent = 'Assigned Division';
-            document.getElementById('prof-industry').textContent = roleDef.title;
-            document.getElementById('prof-lbl-3').textContent = 'Operational Hub';
-            document.getElementById('prof-focus').textContent = roleDef.hub;
-            document.getElementById('prof-lbl-4').textContent = 'Staff Credential ID';
-            document.getElementById('prof-tin').textContent = `${roleDef.staffId}`;
-            document.getElementById('prof-lbl-5').textContent = 'Corporate Email';
-            document.getElementById('prof-contact').textContent = session.email;
-            document.getElementById('prof-lbl-6').textContent = 'Session Started';
-            document.getElementById('prof-comm').textContent = `Today at ${session.loginTime}`;
-
-            document.getElementById('rbac-permissions-list').innerHTML = roleDef.permissionLabels
-                .map(lbl => `<span class="permission-tag">&check; ${lbl}</span>`)
-                .join('');
-
-            document.getElementById('staff-audit-panel').style.display = 'block';
-            renderAuditLog();
-            renderRequestsTable();
-            renderVaultTable();
-            renderInvoicesSection();
-        }
-
-        function renderAuditLog() {
-            const tbody = document.getElementById('audit-log-body');
-            if (!tbody) return;
-            const logs = JSON.parse(localStorage.getItem(STORAGE_KEY_AUDIT) || '[]');
-            if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="color:var(--zinc-500);">No staff actions recorded in current session yet.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = logs.map(l => `
-                <tr>
-                    <td class="mono" style="font-size:0.75rem; color:var(--zinc-500);">${l.timestamp}</td>
-                    <td><strong>${l.operator}</strong></td>
-                    <td><span style="font-size:0.76rem; font-weight:700; color:var(--gold-dark);">${l.roleTitle}</span></td>
-                    <td>${l.action}</td>
-                </tr>
-            `).join('');
-        }
-
-        // --- Console Rendering (Partner Client Mode) ---
-        function renderConsole(profile) {
-            document.getElementById('onboarding-view').style.display = 'none';
-            document.getElementById('console-view').style.display = 'flex';
-
-            document.getElementById('sidebar-portal-subtitle').textContent = 'Partner Console';
-            const badgeCard = document.getElementById('sidebar-badge-card');
-            badgeCard.className = 'partner-badge-card';
-            const pill = document.getElementById('sidebar-role-pill');
-            pill.className = 'tier-pill';
-            pill.textContent = 'Verified B2B Partner';
-
-            document.getElementById('sidebar-company').textContent = profile.company;
-            document.getElementById('sidebar-partner-id').textContent = `ID: ${profile.partnerId}`;
-            document.getElementById('nav-profile-label').textContent = 'Entity Credentials';
-            document.getElementById('sidebar-staff-switch-btn').textContent = 'Staff Login';
-
-            document.getElementById('console-greeting').textContent = `${profile.company}`;
-            document.getElementById('console-sub').textContent = `Primary Focus: ${profile.focus} • Georgetown Operations Desk`;
-
-            document.getElementById('topbar-actions').innerHTML = `
-                <button type="button" class="btn btn-dark" onclick="openDocModal()">&#8682; Upload GRA / Customs Doc</button>
-                <button type="button" class="btn btn-gold" onclick="openRequestModal()">+ New Partner Request</button>
-            `;
-
-            document.getElementById('vault-rbac-badge').innerHTML = `ACCESS: PARTNER CLIENT (READ / UPLOAD)`;
-            const genInvBtn = document.getElementById('btn-generate-invoice');
-            if (genInvBtn) genInvBtn.style.display = 'none';
-            const approveBtn = document.getElementById('inv-approve-btn');
-            if (approveBtn) approveBtn.style.display = 'none';
-
-            // Profile tab fields
-            document.getElementById('profile-panel-title').textContent = 'Registered Partner Profile';
-            document.getElementById('prof-lbl-1').textContent = 'Business Name';
-            document.getElementById('prof-company').textContent = profile.company;
-            document.getElementById('prof-lbl-2').textContent = 'Industry Sector';
-            document.getElementById('prof-industry').textContent = profile.industry;
-            document.getElementById('prof-lbl-3').textContent = 'Primary Corridor Focus';
-            document.getElementById('prof-focus').textContent = profile.focus;
-            document.getElementById('prof-lbl-4').textContent = 'TIN / Registration';
-            document.getElementById('prof-tin').textContent = profile.tin;
-            document.getElementById('prof-lbl-5').textContent = 'Authorized Representative';
-            document.getElementById('prof-contact').textContent = profile.contact;
-            document.getElementById('prof-lbl-6').textContent = 'Contact Email & Phone';
-            document.getElementById('prof-comm').textContent = `${profile.email} | ${profile.phone}`;
-
-            document.getElementById('rbac-permissions-list').innerHTML = `
-                <span class="permission-tag">&check; Live Consignment Telemetry</span>
-                <span class="permission-tag">&check; GRA &amp; Customs Document Upload</span>
-                <span class="permission-tag">&check; View &amp; Print Official Tax Invoices</span>
-                <span class="permission-tag">&check; Submit Global &amp; US B2B Sourcing Requests</span>
-            `;
-            document.getElementById('staff-audit-panel').style.display = 'none';
-
-            renderRequestsTable();
-            renderVaultTable();
-            renderInvoicesSection();
-        }
-
-        function switchTab(tabName, btnEl) {
-            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-            if (btnEl) {
-                btnEl.classList.add('active');
-            } else {
-                const mapIndex = { tracking: 0, vault: 1, invoices: 2, corridors: 3, requests: 4, profile: 5 };
-                const navButtons = document.querySelectorAll('.nav-item');
-                if (navButtons[mapIndex[tabName]]) navButtons[mapIndex[tabName]].classList.add('active');
-            }
-
-            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
-            document.getElementById(`tab-${tabName}`).classList.add('active');
-        }
-
-        // --- GRA / Customs Document Vault Logic ---
-        function openVaultForConsignment(consignmentId) {
-            switchTab('vault');
-            const chips = document.querySelectorAll('.filter-chip');
-            chips.forEach(c => {
-                c.classList.toggle('active', c.textContent.includes(consignmentId));
-            });
-            currentVaultFilter = consignmentId;
-            renderVaultTable();
-        }
-
-        function filterVaultDocs(filterVal, btnEl) {
-            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-            if (btnEl) btnEl.classList.add('active');
-            currentVaultFilter = filterVal;
-            renderVaultTable();
-        }
-
-        function openDocModal(presetConsignment) {
-            if (presetConsignment) {
-                document.getElementById('doc-consignment').value = presetConsignment;
-            }
-            document.getElementById('dropzone-filename').textContent = 'Click or drag file here to attach';
-            document.getElementById('doc-modal').classList.add('open');
-        }
-
-        function closeDocModal() {
-            document.getElementById('doc-modal').classList.remove('open');
-        }
-
-        function handleFileSelect(input) {
-            if (input.files && input.files[0]) {
-                document.getElementById('dropzone-filename').textContent = `Selected: ${input.files[0].name}`;
-            }
-        }
-
-        document.getElementById('doc-upload-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const docs = JSON.parse(localStorage.getItem(STORAGE_KEY_VAULT) || JSON.stringify(defaultVaultDocs));
-            const fileInput = document.getElementById('doc-file-input');
-            const consignmentId = document.getElementById('doc-consignment').value;
-            const category = document.getElementById('doc-category').value;
-            const notes = document.getElementById('doc-notes').value.trim() || 'Uploaded via Partner Console';
-
-            const uploadedFileName = (fileInput.files && fileInput.files[0])
-                ? fileInput.files[0].name
-                : `${consignmentId}_${category.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
-
-            // If replacing an "Action Required" placeholder on the same consignment & category, update it
-            const existingIdx = docs.findIndex(d => d.consignmentId === consignmentId && d.category === category && d.status === 'Action Required');
-
-            const newDocRecord = {
-                docId: 'DOC-' + Math.floor(1000 + Math.random() * 9000),
-                consignmentId,
-                category,
-                fileName: uploadedFileName,
-                notes,
-                uploadedAt: new Date().toISOString().split('T')[0],
-                status: 'Under Broker Review'
-            };
-
-            if (existingIdx > -1) {
-                docs[existingIdx] = newDocRecord;
-            } else {
-                docs.unshift(newDocRecord);
-            }
-
-            localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(docs));
-            document.getElementById('doc-upload-form').reset();
-            closeDocModal();
-            switchTab('vault');
-            renderVaultTable();
-            logStaffAudit(`Uploaded ${category} (${newDocRecord.docId}) for ${consignmentId}`);
-            showToast(`Document ${newDocRecord.docId} encrypted & transmitted to Georgetown Customs Desk.`);
-        });
-
-        function cycleDocStatus(docId) {
-            const perms = getCurrentPermissions();
-            if (!perms.canVerifyGraDocs) {
-                showToast('Access Denied: Guyana Customs Manager or Executive Admin role required.');
-                return;
-            }
-            const docs = JSON.parse(localStorage.getItem(STORAGE_KEY_VAULT) || JSON.stringify(defaultVaultDocs));
-            const target = docs.find(d => d.docId === docId);
-            if (!target) return;
-
-            if (target.status === 'Under Broker Review' || target.status === 'Action Required') {
-                target.status = 'GRA Verified';
-                if (target.uploadedAt === 'Pending') {
-                    target.uploadedAt = new Date().toISOString().split('T')[0];
-                }
-            } else {
-                target.status = 'Under Broker Review';
-            }
-
-            localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(docs));
-            renderVaultTable();
-            logStaffAudit(`Changed GRA status of ${docId} (${target.consignmentId}) to ${target.status}`);
-            showToast(`Updated ${docId} status to: ${target.status}`);
-        }
-
-        function renderVaultTable() {
-            const docs = JSON.parse(localStorage.getItem(STORAGE_KEY_VAULT) || JSON.stringify(defaultVaultDocs));
-            const perms = getCurrentPermissions();
-            const verifiedCount = docs.filter(d => d.status === 'GRA Verified').length;
-            const actionCount = docs.filter(d => d.status === 'Action Required').length;
-
-            document.getElementById('kpi-vault-count').textContent = docs.length;
-            document.getElementById('kpi-vault-sub').textContent = `${verifiedCount} Verified • ${actionCount} Action Needed`;
-
-            const filtered = currentVaultFilter === 'ALL'
-                ? docs
-                : docs.filter(d => d.consignmentId === currentVaultFilter);
-
-            const tbody = document.getElementById('vault-table-body');
-            tbody.innerHTML = filtered.map(d => {
-                let badgeClass = 'doc-review';
-                if (d.status === 'GRA Verified') badgeClass = 'doc-verified';
-                if (d.status === 'Action Required') badgeClass = 'doc-required';
-
-                let actionBtn = '';
-                if (d.status === 'Action Required') {
-                    actionBtn = `<button type="button" class="btn btn-gold" style="padding:0.35rem 0.7rem; font-size:0.74rem;" onclick="openDocModal('${d.consignmentId}')">Upload Now</button>`;
-                } else if (perms.canVerifyGraDocs) {
-                    actionBtn = `<button type="button" class="btn btn-dark" style="padding:0.35rem 0.7rem; font-size:0.74rem;" onclick="cycleDocStatus('${d.docId}')">Verify / Toggle</button>`;
-                } else {
-                    actionBtn = `<span class="mono" style="font-size:0.74rem; color:var(--zinc-500);">${d.uploadedAt}</span>`;
-                }
-
-                return `
-                    <tr>
-                        <td class="mono" style="font-weight:700;">${d.docId}</td>
-                        <td><span class="shipment-id mono" style="margin-bottom:0;">${d.consignmentId}</span></td>
-                        <td><strong>${d.category}</strong></td>
-                        <td>
-                            <div style="font-weight:700; color:var(--zinc-900);">${d.fileName}</div>
-                            <div style="font-size:0.75rem; color:var(--zinc-500);">${d.notes}</div>
-                        </td>
-                        <td><span class="doc-status-pill ${badgeClass}">${d.status}</span></td>
-                        <td>${actionBtn}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        // --- New Partner Request Modal ---
-        function openRequestModal(presetPillar) {
-            if (presetPillar) {
-                document.querySelectorAll('.pillar-btn').forEach(b => {
-                    b.classList.toggle('active', b.getAttribute('data-pillar') === presetPillar);
-                });
-                selectedRequestPillar = presetPillar;
-            }
-            document.getElementById('request-modal').classList.add('open');
-        }
-
-        function closeRequestModal() {
-            document.getElementById('request-modal').classList.remove('open');
-        }
-
-        function selectRequestPillar(btn) {
-            document.querySelectorAll('.pillar-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedRequestPillar = btn.getAttribute('data-pillar');
-        }
-
-        document.getElementById('new-request-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const requests = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || JSON.stringify(defaultRequests));
-
-            const newReq = {
-                id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
-                pillar: selectedRequestPillar,
-                manufacturer: document.getElementById('req-manufacturer').value.trim() || 'Open Global Sourcing',
-                specs: document.getElementById('req-specs').value.trim(),
-                urgency: document.getElementById('req-urgency').value,
-                status: 'New Lead (Command Queue)'
-            };
-
-            requests.unshift(newReq);
-            localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(requests));
-
-            document.getElementById('new-request-form').reset();
-            closeRequestModal();
-            renderRequestsTable();
-
-            // Switch to requests tab so user sees immediate feedback
-            switchTab('requests');
-            showToast(`Request ${newReq.id} transmitted to Send Eazy Command Center.`);
-        });
-
-        function renderRequestsTable() {
-            const requests = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || JSON.stringify(defaultRequests));
-            const perms = getCurrentPermissions();
-            document.getElementById('kpi-requests-count').textContent = requests.length;
-
-            const tbody = document.getElementById('requests-table-body');
-            tbody.innerHTML = requests.map(r => `
-                <tr>
-                    <td class="mono" style="font-weight:700;">${r.id}</td>
-                    <td><strong>${r.pillar}</strong><br><span style="font-size:0.75rem; color:var(--zinc-500);">${r.manufacturer}</span></td>
-                    <td>${r.specs}</td>
-                    <td><span style="font-size:0.76rem; font-weight:700;">${r.urgency}</span></td>
-                    <td><span class="status-badge status-customs">${r.status}</span></td>
-                    <td>
-                        ${perms.canCreateInvoices
-                            ? `<button type="button" class="btn btn-gold" style="padding:0.35rem 0.7rem; font-size:0.74rem;" onclick="convertRequestToInvoice('${r.id}')">&#128179; Generate Quote</button>`
-                            : `<span class="mono" style="font-size:0.73rem; color:var(--zinc-500);">Queued for US/GY Desk</span>`
-                        }
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        // =========================================================
-        // OPTION C: MULTI-CURRENCY QUOTATION & TAX INVOICE ENGINE
-        // =========================================================
-        function formatMoney(num) {
-            return '$' + Number(num || 0).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-        }
-
-        function computeInvoiceTotals(inv) {
-            const rate = Number(inv.exchangeRate) || 220;
-            let itemsUsd = 0;
-            inv.items.forEach(it => {
-                itemsUsd += (Number(it.qty) || 1) * (Number(it.unitUsd) || 0);
-            });
-            const usShipUsd = Number(inv.usShippingUsd) || 0;
-            const subTotalGyd = (itemsUsd + usShipUsd) * rate;
-            const serviceChargeGyd = subTotalGyd * 0.05; // 5% Send Eazy procurement service fee
-            const vatGyd = serviceChargeGyd * 0.14;      // 14% Guyana VAT on service fee
-            const invoiceTotalGyd = subTotalGyd + serviceChargeGyd + vatGyd;
-            const paidGyd = Number(inv.totalPaidGyd) || 0;
-            const purchaseBalanceGyd = Math.max(0, invoiceTotalGyd - paidGyd);
-
-            const freightGyd = Number(inv.freightGyd) || 0;
-            const insuranceGyd = Number(inv.insuranceGyd) || 0;
-            const arlfGyd = Number(inv.arlfGyd) || 0;
-            const shippingTotalGyd = freightGyd + insuranceGyd + arlfGyd;
-
-            const totalBalanceGyd = purchaseBalanceGyd + shippingTotalGyd;
-
-            return {
-                rate,
-                subTotalGyd,
-                serviceChargeGyd,
-                vatGyd,
-                invoiceTotalGyd,
-                paidGyd,
-                purchaseBalanceGyd,
-                shippingTotalGyd,
-                totalBalanceGyd
-            };
-        }
-
-        function renderInvoicesSection() {
-            const invoices = JSON.parse(localStorage.getItem(STORAGE_KEY_INVOICES) || JSON.stringify(defaultInvoices));
-            document.getElementById('kpi-invoices-count').textContent = invoices.length;
-
-            if (!invoices.find(i => i.quoteNo === activeInvoiceId) && invoices.length > 0) {
-                activeInvoiceId = invoices[0].quoteNo;
-            }
-
-            const tbody = document.getElementById('invoices-table-body');
-            tbody.innerHTML = invoices.map(inv => {
-                const totals = computeInvoiceTotals(inv);
-                const isSelected = inv.quoteNo === activeInvoiceId;
-                const badgeClass = inv.status === 'Paid / Approved' ? 'status-delivered' : 'status-customs';
-
-                return `
-                    <tr style="${isSelected ? 'background: rgba(245, 158, 11, 0.07);' : ''}">
-                        <td class="mono" style="font-weight:800; color:var(--gold-dark);">${inv.quoteNo}</td>
-                        <td>
-                            <strong>${inv.billedToName}</strong><br>
-                            <span class="mono" style="font-size:0.73rem; color:var(--zinc-500);">${inv.billedToCode}</span>
-                        </td>
-                        <td>
-                            <strong>${inv.vendor}</strong><br>
-                            <span style="font-size:0.73rem; color:var(--zinc-500);">ETA: ${inv.etaHeader}</span>
-                        </td>
-                        <td class="mono">${formatMoney(totals.subTotalGyd)}</td>
-                        <td class="mono" style="font-weight:800; color:#b41414;">${formatMoney(totals.totalBalanceGyd)}</td>
-                        <td><span class="status-badge ${badgeClass}">${inv.status}</span></td>
-                        <td>
-                            <button type="button" class="btn ${isSelected ? 'btn-dark' : 'btn-outline-light'}" style="padding:0.35rem 0.7rem; font-size:0.74rem;" onclick="selectInvoiceForPreview('${inv.quoteNo}')">
-                                ${isSelected ? 'Viewing Below' : 'View Invoice'}
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            renderActiveInvoicePaper();
-        }
-
-        function selectInvoiceForPreview(quoteNo) {
-            activeInvoiceId = quoteNo;
-            renderInvoicesSection();
-        }
-
-        function toggleInvoiceApproval() {
-            const perms = getCurrentPermissions();
-            if (!perms.canApproveInvoices) {
-                showToast('Access Denied: Guyana Customs Manager or Executive Admin role required to approve payments.');
-                return;
-            }
-            const invoices = JSON.parse(localStorage.getItem(STORAGE_KEY_INVOICES) || JSON.stringify(defaultInvoices));
-            const target = invoices.find(i => i.quoteNo === activeInvoiceId);
-            if (!target) return;
-
-            const totals = computeInvoiceTotals(target);
-            if (target.status === 'Paid / Approved') {
-                target.status = 'Issued / Clearing';
-                target.totalPaidGyd = 0;
-            } else {
-                target.status = 'Paid / Approved';
-                target.totalPaidGyd = totals.invoiceTotalGyd;
-            }
-
-            localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(invoices));
-            renderInvoicesSection();
-            logStaffAudit(`Updated Tax Invoice ${target.quoteNo} payment status to ${target.status}`);
-            showToast(`Quotation ${target.quoteNo} marked as: ${target.status}`);
-        }
-
-        function renderActiveInvoicePaper() {
-            const invoices = JSON.parse(localStorage.getItem(STORAGE_KEY_INVOICES) || JSON.stringify(defaultInvoices));
-            const inv = invoices.find(i => i.quoteNo === activeInvoiceId) || invoices[0];
-            if (!inv) return;
-
-            document.getElementById('active-invoice-badge').textContent = inv.quoteNo;
-            const totals = computeInvoiceTotals(inv);
-
-            const rowsHtml = inv.items.map(it => {
-                const qty = Number(it.qty) || 1;
-                const unitUsd = Number(it.unitUsd) || 0;
-                const lineUsd = qty * unitUsd;
-                const lineGyd = lineUsd * totals.rate;
-                return `
-                    <tr>
-                        <td style="text-align:center;">${qty}</td>
-                        <td>
-                            <div style="font-weight:700;">${it.desc}</div>
-                            <div style="font-size:0.7rem; color:#555555;">${it.sub || '- SPEC: STANDARD B2B'}</div>
-                        </td>
-                        <td style="text-align:right;" class="mono">${formatMoney(unitUsd)}</td>
-                        <td style="text-align:right;" class="mono">${formatMoney(lineUsd)}</td>
-                        <td style="text-align:right;" class="mono">${formatMoney(lineGyd)}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            const usShipGyd = (Number(inv.usShippingUsd) || 0) * totals.rate;
-
-            const paper = document.getElementById('invoice-print-area');
-            paper.innerHTML = `
-                <div class="inv-header-grid">
-                    <div class="inv-brand-block">
-                        <img 
-                            src="logo.png" 
-                            alt="Send Eazy Logistics Logo" 
-                            class="brand-logo-img"
-                            style="height:44px;"
-                        >
-                        <div>
-                            <div class="inv-brand-title">SEND EAZY LOGISTICS</div>
-                            <div class="inv-brand-sub">FREIGHT &amp; PROCUREMENT SERVICES</div>
-                        </div>
-                    </div>
-                    <div class="inv-contact-block">
-                        288 Middle Street<br>
-                        South Cummingsburg, Georgetown<br>
-                        <a href="mailto:info@sendeazy.gy">info@sendeazy.gy</a><br>
-                        223-5055 | +592 624 7729<br>
-                        www.sendeazy.gy
-                    </div>
-                </div>
-
-                <div class="inv-meta-bar">
-                    <div>TAX INVOICE</div>
-                    <div style="text-align:center;">TIN # 016002577</div>
-                    <div style="text-align:right;">QUOTATION # ${inv.quoteNo}</div>
-                </div>
-
-                <div class="inv-billed-grid">
-                    <div>
-                        <div style="font-weight:700; font-size:0.84rem; margin-bottom:2px;">BILLED TO:</div>
-                        <div style="font-weight:700;">${inv.billedToName}</div>
-                        <div>${inv.billedToCode}</div>
-                        <div style="margin-top:6px; color:#555;">${inv.billedToEmail}</div>
-                    </div>
-                    <div style="text-align:right;">
-                        <div style="font-weight:700; font-size:0.9rem;">DATE: ${inv.date}</div>
-                        <div style="color:#b41414; margin-top:3px; font-size:0.78rem; line-height:1.35;">
-                            <strong>Quote Validity:</strong> ${inv.validity}<br>
-                            <strong>Payment Method:</strong> ${inv.paymentMethod}<br>
-                            <strong>ETA:</strong> ${inv.etaHeader}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="inv-red-banner">
-                    INTERNATIONAL PROCUREMENT AND LOGISTICS
-                </div>
-
-                <div style="font-weight:700; font-size:0.78rem; margin-bottom:8px;">
-                    Shipped &nbsp;&nbsp;&nbsp;&nbsp;<span>${inv.vendor}</span><br>
-                    ETA: ${inv.etaRange}
-                </div>
-
-                <table class="inv-items-table">
-                    <thead>
-                        <tr>
-                            <th style="width:7%; text-align:center;">QTY</th>
-                            <th style="width:47%; text-align:left;">ITEMS</th>
-                            <th style="width:14%; text-align:right;">UNIT<br>COST</th>
-                            <th style="width:16%; text-align:right;">COST<br>PER QTY<br>(USD)</th>
-                            <th style="width:16%; text-align:right;">COST<br>PER QTY<br>(GYD)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rowsHtml}
-                        <tr>
-                            <td></td>
-                            <td style="text-align:right; font-weight:700; padding-top:8px;">US SHIPPING AND TAXES</td>
-                            <td></td>
-                            <td style="text-align:right; padding-top:8px;" class="mono">${formatMoney(inv.usShippingUsd)}</td>
-                            <td style="text-align:right; padding-top:8px;" class="mono">${formatMoney(usShipGyd)}</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="inv-summary-grid">
-                    <div>
-                        <div style="font-weight:700; font-size:0.82rem; margin-bottom:4px;">SHIPPING CHARGES</div>
-                        <table class="inv-sum-table">
-                            <tr>
-                                <td>FREIGHT</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(inv.freightGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>INSURANCE</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(inv.insuranceGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>ARLF (VAT INCLUSIVE)</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(inv.arlfGyd)}</td>
-                            </tr>
-                            <tr><td style="height:10px;"></td><td></td></tr>
-                            <tr style="font-weight:700;">
-                                <td>SHIPPING TOTAL</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.shippingTotalGyd)}</td>
-                            </tr>
-                        </table>
-                    </div>
-
-                    <div>
-                        <div style="font-weight:700; font-size:0.82rem; margin-bottom:4px;">WEBSITE CHARGES</div>
-                        <table class="inv-sum-table">
-                            <tr>
-                                <td>SUB-TOTAL</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.subTotalGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>SERVICE CHARGE (5%)</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.serviceChargeGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>VAT (14)%</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.vatGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>INVOICE TOTAL</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.invoiceTotalGyd)}</td>
-                            </tr>
-                            <tr>
-                                <td>TOTAL PAID</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.paidGyd)}</td>
-                            </tr>
-                            <tr style="font-weight:700;">
-                                <td>PURCHASE BALANCE</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.purchaseBalanceGyd)}</td>
-                            </tr>
-                            <tr style="font-weight:900; color:#b41414; font-size:0.86rem;">
-                                <td>TOTAL BALANCE</td>
-                                <td style="text-align:right;" class="mono">${formatMoney(totals.totalBalanceGyd)}</td>
-                            </tr>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="inv-disclaimer">
-                    <div style="font-weight:700; font-size:0.75rem; margin-bottom:3px;">DISCLAIMER</div>
-                    <p style="font-size:0.66rem; color:#555555; line-height:1.25;">
-                        PLEASE NOTE: Send Eazy Logistics acts as a third party payment method between the customer and the respective website(s) or international manufacturers. We do not accept responsibility for any errors or mistakes that are made by online sellers in the selection and shipment of your purchase. Exchange rates are expected to change without notice. All estimated shipping and local fee values are pending until the packages have been cleared by GRA.
-                    </p>
-                    <div style="font-size:0.7rem; color:#777; margin-top:6px;">Page 1 of 1</div>
-                </div>
-            `;
-        }
-
-        // --- Quote Builder Modal Workflow ---
-        function openQuoteBuilderModal(prefillData) {
-            const perms = getCurrentPermissions();
-            if (!perms.canCreateInvoices) {
-                showToast('Access Denied: US Procurement Specialist or Executive Admin role required.');
-                return;
-            }
-            const profile = JSON.parse(localStorage.getItem(STORAGE_KEY_PARTNER) || '{}');
-            document.getElementById('qb-client-name').value = (prefillData && prefillData.clientName) || profile.company || 'SAMPLE CLIENT LTD.';
-            document.getElementById('qb-client-code').value = (prefillData && prefillData.clientCode) || `${profile.tin || 'SAMPLE-001'} | ${profile.email || 'procurement@company.gy'}`;
-            document.getElementById('qb-vendor').value = (prefillData && prefillData.vendor) || 'Direct US / China Manufacturer';
-            document.getElementById('qb-eta').value = (prefillData && prefillData.eta) || '2 - 4 Weeks';
-
-            builderLines = (prefillData && prefillData.items) ? prefillData.items : [
-                { qty: 4, desc: '20FT EXPANDABLE CONTAINER OFFICE (75MM PU INSULATION, US WIRING)', unitUsd: 4850.00 }
-            ];
-
-            renderQuoteBuilderLines();
-            recalcQuoteBuilderPreview();
-            document.getElementById('quote-builder-modal').classList.add('open');
-        }
-
-        function closeQuoteBuilderModal() {
-            document.getElementById('quote-builder-modal').classList.remove('open');
-        }
-
-        function renderQuoteBuilderLines() {
-            const container = document.getElementById('qb-lines-container');
-            container.innerHTML = builderLines.map((line, idx) => `
-                <div class="builder-line-row">
-                    <input type="number" min="1" class="form-input mono" value="${line.qty}" placeholder="Qty" oninput="updateBuilderLine(${idx}, 'qty', this.value)">
-                    <input type="text" class="form-input" value="${line.desc}" placeholder="Item description / model spec" oninput="updateBuilderLine(${idx}, 'desc', this.value)">
-                    <input type="number" step="0.01" class="form-input mono" value="${line.unitUsd}" placeholder="Unit USD" oninput="updateBuilderLine(${idx}, 'unitUsd', this.value)">
-                    <button type="button" class="btn btn-outline" style="padding:0.45rem;" onclick="removeBuilderLine(${idx})" title="Remove line">&times;</button>
-                </div>
-            `).join('');
-        }
-
-        function addQuoteBuilderLine() {
-            builderLines.push({ qty: 1, desc: 'ADDITIONAL COMMERCIAL PROCUREMENT ITEM', unitUsd: 250.00 });
-            renderQuoteBuilderLines();
-            recalcQuoteBuilderPreview();
-        }
-
-        function removeBuilderLine(idx) {
-            if (builderLines.length <= 1) return;
-            builderLines.splice(idx, 1);
-            renderQuoteBuilderLines();
-            recalcQuoteBuilderPreview();
-        }
-
-        function updateBuilderLine(idx, field, val) {
-            if (!builderLines[idx]) return;
-            builderLines[idx][field] = field === 'desc' ? val.toUpperCase() : Number(val);
-            recalcQuoteBuilderPreview();
-        }
-
-        function recalcQuoteBuilderPreview() {
-            const tempInv = {
-                exchangeRate: Number(document.getElementById('qb-rate').value) || 220,
-                usShippingUsd: Number(document.getElementById('qb-us-shipping').value) || 0,
-                freightGyd: Number(document.getElementById('qb-freight-gyd').value) || 0,
-                insuranceGyd: Number(document.getElementById('qb-insurance-gyd').value) || 0,
-                arlfGyd: Number(document.getElementById('qb-arlf-gyd').value) || 0,
-                totalPaidGyd: 0,
-                items: builderLines
-            };
-            const t = computeInvoiceTotals(tempInv);
-            document.getElementById('qb-prev-subtotal').textContent = formatMoney(t.subTotalGyd);
-            document.getElementById('qb-prev-fees').textContent = formatMoney(t.serviceChargeGyd + t.vatGyd);
-            document.getElementById('qb-prev-shipping').textContent = formatMoney(t.shippingTotalGyd);
-            document.getElementById('qb-prev-grand').textContent = formatMoney(t.totalBalanceGyd);
-        }
-
-        function convertRequestToInvoice(reqId) {
-            const requests = JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || JSON.stringify(defaultRequests));
-            const req = requests.find(r => r.id === reqId);
-            if (!req) return;
-
-            openQuoteBuilderModal({
-                vendor: req.manufacturer,
-                eta: req.urgency.includes('Priority') ? '7 - 10 Days (Amerijet Express)' : '35 - 45 Days (Ocean Container)',
-                items: [
-                    { qty: 1, desc: req.specs.toUpperCase(), unitUsd: 3800.00 }
-                ]
-            });
-        }
-
-        document.getElementById('quote-builder-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const invoices = JSON.parse(localStorage.getItem(STORAGE_KEY_INVOICES) || JSON.stringify(defaultInvoices));
-            const codeSplit = document.getElementById('qb-client-code').value.split('|');
-
-            const newInvoice = {
-                quoteNo: 'SEL' + Math.floor(60080000 + Math.random() * 90000),
-                date: new Date().toLocaleDateString('en-US'),
-                validity: '30 Days',
-                paymentMethod: 'Cash, Cheque, PO or Bank Transfer.',
-                etaHeader: document.getElementById('qb-eta').value.trim() || '2 Weeks',
-                billedToName: document.getElementById('qb-client-name').value.trim().toUpperCase(),
-                billedToCode: (codeSplit[0] || 'SAMPLE-001').trim(),
-                billedToEmail: (codeSplit[1] || 'procurement@partner.gy').trim(),
-                vendor: document.getElementById('qb-vendor').value.trim(),
-                etaRange: 'Scheduled Pipeline Window',
-                exchangeRate: Number(document.getElementById('qb-rate').value) || 220,
-                usShippingUsd: Number(document.getElementById('qb-us-shipping').value) || 0,
-                freightGyd: Number(document.getElementById('qb-freight-gyd').value) || 0,
-                insuranceGyd: Number(document.getElementById('qb-insurance-gyd').value) || 0,
-                arlfGyd: Number(document.getElementById('qb-arlf-gyd').value) || 0,
-                totalPaidGyd: 0,
-                status: 'Issued / Pending Payment',
-                items: builderLines.map(l => ({
-                    qty: Number(l.qty) || 1,
-                    desc: l.desc || 'COMMERCIAL B2B ITEM',
-                    sub: '- CORRIDOR: VERIFIED B2B WHOLESALE',
-                    unitUsd: Number(l.unitUsd) || 0
-                }))
-            };
-
-            invoices.unshift(newInvoice);
-            localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(invoices));
-            activeInvoiceId = newInvoice.quoteNo;
-
-            closeQuoteBuilderModal();
-            switchTab('invoices');
-            renderInvoicesSection();
-            logStaffAudit(`Issued Tax Invoice ${newInvoice.quoteNo} for ${newInvoice.billedToName}`);
-            showToast(`Official Tax Invoice ${newInvoice.quoteNo} generated & synced.`);
-        });
-
-        function showToast(message) {
-            const toast = document.getElementById('toast-msg');
-            document.getElementById('toast-text').textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3500);
-        }
-    </script>
+    <script src="vendor/supabase-js-2.121.0.js"></script>
+    <script type="module" src="js/portal.js"></script>
 </body>
 </html>

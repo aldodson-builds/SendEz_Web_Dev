@@ -1074,26 +1074,27 @@
                     Need live consignment tracking, GRA document uploads, or instant quoting? Use the <a href="partner-portal.html" style="color:var(--gold-dark); font-weight:700;">Partner Portal</a> directly.
                 </p>
 
-                <form onsubmit="event.preventDefault(); window.location.href='partner-portal.html';">
+                <form id="inquiry-form">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none;">
                     <div class="form-row">
                         <div>
                             <label class="form-label" for="idx-name">Full Name &amp; Title</label>
-                            <input type="text" id="idx-name" class="form-control" placeholder="e.g., Devon Persaud, Operations Lead" required>
+                            <input type="text" id="idx-name" name="name" class="form-control" placeholder="e.g., Devon Persaud, Operations Lead" required>
                         </div>
                         <div>
                             <label class="form-label" for="idx-company">Company / Organization</label>
-                            <input type="text" id="idx-company" class="form-control" placeholder="e.g., Guyana Civil Works Ltd." required>
+                            <input type="text" id="idx-company" name="company" class="form-control" placeholder="e.g., Guyana Civil Works Ltd." required>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div>
                             <label class="form-label" for="idx-email">Corporate Email</label>
-                            <input type="email" id="idx-email" class="form-control" placeholder="name@company.gy" required>
+                            <input type="email" id="idx-email" name="email" class="form-control" placeholder="name@company.gy" required>
                         </div>
                         <div>
                             <label class="form-label" for="idx-division">Division of Interest</label>
-                            <select id="idx-division" class="form-control">
+                            <select id="idx-division" name="division" class="form-control">
                                 <option>Global Supply Chain Pipeline (China / Asia / Turkey)</option>
                                 <option>US B2B Wholesale Procurement</option>
                                 <option>High-Value Innovation Project</option>
@@ -1104,10 +1105,11 @@
 
                     <div class="form-group">
                         <label class="form-label" for="idx-notes">Cargo / Procurement Specifications</label>
-                        <textarea id="idx-notes" class="form-control" rows="3" placeholder="Describe target products, quantities, or origin hub..."></textarea>
+                        <textarea id="idx-notes" name="notes" class="form-control" rows="3" placeholder="Describe target products, quantities, or origin hub..."></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-gold" style="width:100%;">Continue to Partner Portal &rarr;</button>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">Send Enquiry &rarr;</button>
+                    <p id="inquiry-status" role="status" style="font-size:0.85rem; margin-top:0.75rem;"></p>
                 </form>
             </div>
         </div>
@@ -1147,16 +1149,6 @@
         </div>
     </footer>
 
-    <script>
-        const navToggle = document.getElementById('nav-toggle');
-        const navLinks = document.getElementById('nav-links');
-        navToggle.addEventListener('click', () => {
-            navToggle.setAttribute('aria-expanded', navLinks.classList.toggle('open'));
-        });
-        navLinks.addEventListener('click', () => {
-            navLinks.classList.remove('open');
-            navToggle.setAttribute('aria-expanded', 'false');
-        });
-    </script>
+    <script type="module" src="js/landing.js"></script>
 </body>
 </html>
